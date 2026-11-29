@@ -78,6 +78,9 @@ public class SensorsGroupController : IDisposable
     private readonly Lock _hardwareLock = new();
     private readonly Lock _configLock = new();
     public HardwareSensorSnapshot Snapshot { get; private set; } = new();
+
+    /// <summary>How many disks with a temperature reading were found (0 while not known yet).</summary>
+    public int DiskCount => _storageProvider.DiskCount;
     private volatile bool _hardwareInitialized;
 
     private long _lastUpdateTick;

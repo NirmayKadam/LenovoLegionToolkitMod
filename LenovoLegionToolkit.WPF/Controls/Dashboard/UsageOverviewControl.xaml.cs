@@ -78,53 +78,28 @@ public partial class UsageOverviewControl
             Log.Instance.Trace($"Usage overview: sensors unavailable.", ex);
         }
 
-        while (!token.IsCancellationRequested)
+        // Minimized still counts as visible to WPF; nothing is read while nobody can see the rings.
+        await ShownOnlyLoop.RunAsync(() => Motion.IsWindowShown, () => ReadAndShowAsync(sensorsSupported), RefreshInterval, Task.Delay, "Usage overview", token).ConfigureAwait(false);
+    }
+
+    private async Task ReadAndShowAsync(bool sensorsSupported)
+    {
+        SensorsData? data = null;
+        if (sensorsSupported)
         {
             try
             {
-                // Minimized still counts as visible to WPF; nothing is read while nobody can see the rings.
-                if (!Motion.IsWindowShown)
-                {
-                    await Task.Delay(RefreshInterval(), token).ConfigureAwait(false);
-                    continue;
-                }
-
-                SensorsData? data = null;
-                if (sensorsSupported)
-                {
-                    try
-                    {
-                        data = await _sensors.GetDataAsync().ConfigureAwait(false);
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Instance.Trace($"Usage overview: sensor read failed.", ex);
-                    }
-                }
-
-                var memory = SystemMemory.GetStatus();
-                var now = DateTime.UtcNow;
-                Dispatcher.Post(() => Show(data, memory, now));
-
-                await Task.Delay(RefreshInterval(), token).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                break;
+                data = await _sensors.GetDataAsync().ConfigureAwait(false);
             }
             catch (Exception ex)
             {
-                Log.Instance.Trace($"Usage overview refresh failed.", ex);
-                try
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(5), token).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    break;
-                }
+                Log.Instance.Trace($"Usage overview: sensor read failed.", ex);
             }
         }
+
+        var memory = SystemMemory.GetStatus();
+        var now = DateTime.UtcNow;
+        Dispatcher.Post(() => Show(data, memory, now));
     }
 
     private void Show(SensorsData? data, (double LoadPercent, double UsedGb, double TotalGb)? memory, DateTime now)

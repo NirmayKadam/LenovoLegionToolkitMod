@@ -20,6 +20,22 @@ public abstract class AbstractRefreshingControl : UserControl
     /// <summary>How many times in a row a failed refresh has been tried again.</summary>
     private int _retries;
 
+    /// <summary>The refresh in progress found what it reads not ready yet (see <see cref="RetryWhenReady"/>).</summary>
+    private bool _retryRequested;
+
+    /// <summary>
+    /// A retry is due because the last refresh found its data not ready. Unlike <see cref="_hiddenAfterFailure"/>, the
+    /// card decided its own visibility (it may hide itself with nothing to show); a later success doesn't override that.
+    /// </summary>
+    private bool _waitingUntilReady;
+
+    /// <summary>
+    /// Called from <see cref="OnRefreshAsync"/> when what the card reads isn't ready yet (the screen just after start-up
+    /// reports no modes). The card is then tried again like after a failure (5 s, 15 s, 45 s), with one short log line
+    /// instead of an error. An empty answer used to count as success, so the card hid itself and stayed hidden.
+    /// </summary>
+    protected void RetryWhenReady() => _retryRequested = true;
+
     protected bool IsRefreshing => _refreshTask is not null;
 
     protected virtual bool DisablesWhileRefreshing => true;
@@ -79,6 +95,7 @@ public abstract class AbstractRefreshingControl : UserControl
 
         var unsupported = false;
         var failed = false;
+        _retryRequested = false;
 
         try
         {
@@ -119,15 +136,28 @@ public abstract class AbstractRefreshingControl : UserControl
             else
             {
                 IsEnabled = true;
-                _retries = 0;
 
-                // Hidden after a failure that has passed (a slow answer from the firmware at start-up): shown again.
-                if (_hiddenAfterFailure)
+                // Not ready yet: tried again below, so it counts neither as a success nor as a failure that passed.
+                if (!_retryRequested)
                 {
-                    _hiddenAfterFailure = false;
-                    Visibility = Visibility.Visible;
+                    _retries = 0;
+                    _waitingUntilReady = false;
+
+                    // Hidden after a failure that has passed (a slow answer from the firmware at start-up): shown again.
+                    if (_hiddenAfterFailure)
+                    {
+                        _hiddenAfterFailure = false;
+                        Visibility = Visibility.Visible;
+                    }
                 }
             }
+        }
+
+        if (_retryRequested && !unsupported && !failed && !AppFlags.DebugFlagOn)
+        {
+            Log.Instance.Trace($"Not ready yet; trying again shortly. [feature={GetType().Name}]");
+            _waitingUntilReady = true;
+            ScheduleRetry();
         }
 
         if (failed && !AppFlags.DebugFlagOn)
@@ -158,8 +188,8 @@ public abstract class AbstractRefreshingControl : UserControl
         _retries++;
         Task.Delay(wait).ContinueWith(_ => Dispatcher.Post(async () =>
         {
-            // Taken off the page meanwhile (the dashboard was rebuilt): nothing to retry.
-            if (!_hiddenAfterFailure || !IsLoaded)
+            // Taken off the page meanwhile (the dashboard was rebuilt), or refreshed fine since: nothing to retry.
+            if ((!_hiddenAfterFailure && !_waitingUntilReady) || !IsLoaded)
                 return;
 
             await RefreshAsync();

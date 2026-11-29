@@ -29,7 +29,13 @@ public class RefreshRateFeature : IFeature<RefreshRate>
 
         Log.Instance.Trace($"Display found: {display}");
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            Log.Instance.Trace($"Display not ready yet; no refresh rates to offer.");
+
+            return [];
+        }
 
         Log.Instance.Trace($"Current display settings: {currentSettings.ToExtendedString()}");
 
@@ -108,7 +114,15 @@ public class RefreshRateFeature : IFeature<RefreshRate>
             return new RefreshRate(0);
         }
 
-        var reportedFrequency = display.DisplayScreen.CurrentSetting.Frequency;
+        var current = display.GetCurrentSettingIfReady();
+        if (current is null)
+        {
+            Log.Instance.Trace($"Display not ready yet; no current refresh rate.");
+
+            return new RefreshRate(0);
+        }
+
+        var reportedFrequency = current.Frequency;
         var target = GetTargetInfo(display);
 
         if (target is not null && target.IsBoostRefreshRate)
@@ -159,7 +173,14 @@ public class RefreshRateFeature : IFeature<RefreshRate>
             return;
         }
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            Log.Instance.Trace($"Display not ready yet");
+
+            return;
+        }
+
         var physicalFrequency = state.IsDynamic ? (int?)state.Frequency : null;
         var targetFrequency = state.IsDynamic ? state.BaseFrequency : state.Frequency;
 
@@ -201,7 +222,11 @@ public class RefreshRateFeature : IFeature<RefreshRate>
             return (null, []);
         }
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            return (display, []);
+        }
 
         var frequencies = display.DisplayScreen.GetPossibleSettings()
             .Where(dps => Match(dps, currentSettings))

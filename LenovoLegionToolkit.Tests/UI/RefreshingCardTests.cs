@@ -111,6 +111,69 @@ public class RefreshingCardTests
         });
     }
 
+    /// <summary>A card whose first <paramref name="notReadyReads"/> reads find nothing ready (as the screen just after start-up).</summary>
+    private sealed class NotReadyCard(int notReadyReads) : AbstractRefreshingControl
+    {
+        public int ReadCount { get; private set; }
+
+        protected override void OnFinishedLoading() { }
+
+        protected override Task OnRefreshAsync()
+        {
+            ReadCount++;
+            if (ReadCount <= notReadyReads)
+                RetryWhenReady();
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>
+    /// Round 30F: the resolution and refresh rate cards got an empty list while the screen wasn't ready, counted that
+    /// as success, hid themselves and were never read again.
+    /// </summary>
+    [Fact]
+    public void NotReadyYet_IsReadAgain_UntilItIs()
+    {
+        StaRunner.RunWithDispatcher(async () =>
+        {
+            var card = new NotReadyCard(notReadyReads: 1) { RetryDelayForTests = attempt => attempt < 3 ? TimeSpan.FromMilliseconds(50) : null };
+            var window = Host(card);
+            window.Show();
+            try
+            {
+                Assert.True(await EventuallyAsync(() => card.ReadCount >= 2), "The card wasn't read again once ready.");
+                await Task.Delay(300);   // several retry delays: once ready, nothing more is read
+                Assert.Equal(2, card.ReadCount);
+                Assert.True(card.IsEnabled);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void NeverReady_IsTriedThreeTimes_ThenLeftAlone()
+    {
+        StaRunner.RunWithDispatcher(async () =>
+        {
+            var card = new NotReadyCard(notReadyReads: int.MaxValue) { RetryDelayForTests = attempt => attempt < 3 ? TimeSpan.FromMilliseconds(30) : null };
+            var window = Host(card);
+            window.Show();
+            try
+            {
+                Assert.True(await EventuallyAsync(() => card.ReadCount >= 4), "The card wasn't tried again.");
+                await Task.Delay(300);
+                Assert.Equal(4, card.ReadCount);   // the first read and three retries
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
     [Theory]
     [InlineData(0, 5)]
     [InlineData(1, 15)]

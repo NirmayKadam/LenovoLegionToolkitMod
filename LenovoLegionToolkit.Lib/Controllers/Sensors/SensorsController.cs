@@ -215,9 +215,15 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
     protected override Task<int> GetGpuCurrentTemperatureAsync() =>
         GetTemperatureAsync(GetProfile().TemperatureSource, CapabilityID.GpuCurrentTemperature, GetProfile().GpuTemperatureSensorId);
 
-    protected override Task<int> GetMotherboardTemperatureAsync() => GetProfile().HasMotherboardTemperature
-        ? GetCapabilityValueAsync(CapabilityID.MotherboardCurrentTemperature)
-        : Task.FromResult(-1);
+    protected override async Task<int> GetMotherboardTemperatureAsync() => GetProfile().HasMotherboardTemperature
+        ? MotherboardReading(await GetCapabilityValueAsync(CapabilityID.MotherboardCurrentTemperature).ConfigureAwait(false))
+        : -1;
+
+    /// <summary>
+    /// The motherboard temperature to show: a firmware that lists the reading but doesn't fill it in answers 0 (the LOQ
+    /// 15IRH8 does), which is "no reading", shown as "-", not 0 °C.
+    /// </summary>
+    internal static int MotherboardReading(int raw) => raw > 0 ? raw : -1;
 
     protected override Task<int> GetCpuCurrentFanSpeedAsync() =>
         GetFanSpeedAsync(GetProfile().FanSpeedSource, CapabilityID.CpuCurrentFanSpeed, GetProfile().Cpu.FanId);

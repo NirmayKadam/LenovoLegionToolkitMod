@@ -26,11 +26,42 @@ public abstract class AbstractSettings<T> where T : class, new()
     /// <summary>Where this settings file is stored.</summary>
     public string FilePath => _settingsStorePath;
 
+    /// <summary>
+    /// Guards the first load and every save. Two parts of the app reading a file for the first time at the same moment
+    /// could load it twice, and a change made to the copy that lost was never saved; two saves at once could also
+    /// finish in the wrong order, leaving the older one on disk.
+    /// </summary>
+    private readonly object _lock = new();
+
     public T Store
     {
-        get => _store ??= LoadStore() ?? Default;
+        get
+        {
+            if (_store is { } loaded)
+                return loaded;
+
+            lock (_lock)
+            {
+                if (_store is null)
+                {
+                    _store = LoadStore() ?? Default;
+
+                    // A file written by an older version is saved once with the new names, so it isn't converted again
+                    // on every start.
+                    if (_migratedOnLoad)
+                    {
+                        _migratedOnLoad = false;
+                        SynchronizeStore();
+                    }
+                }
+
+                return _store;
+            }
+        }
         protected set => _store = value;
     }
+
+    private bool _migratedOnLoad;
 
     protected AbstractSettings(string filename) : this(filename, Folders.Settings) { }
 
@@ -105,11 +136,14 @@ public abstract class AbstractSettings<T> where T : class, new()
         {
             if (!File.Exists(_settingsStorePath)) return null;
 
-            var settingsSerialized = MigrateJson(File.ReadAllText(_settingsStorePath));
+            var original = File.ReadAllText(_settingsStorePath);
+            var settingsSerialized = MigrateJson(original);
             store = JsonConvert.DeserializeObject<T>(settingsSerialized, JsonSerializerSettings);
 
             if (store is null)
                 TryBackup();
+            else if (!ReferenceEquals(settingsSerialized, original))
+                _migratedOnLoad = true;
         }
         catch
         {
@@ -140,10 +174,14 @@ public abstract class AbstractSettings<T> where T : class, new()
             return;
         }
 
-        var settingsSerialized = JsonConvert.SerializeObject(Store, JsonSerializerSettings);
-        Folders.EnsureParentDirectoryExists(_settingsStorePath);
-        WriteAllTextAtomic(_settingsStorePath, settingsSerialized);
-        RemoveStaleTempFiles();
+        // One save at a time, so the file always ends up with the latest one (see _lock).
+        lock (_lock)
+        {
+            var settingsSerialized = JsonConvert.SerializeObject(Store, JsonSerializerSettings);
+            Folders.EnsureParentDirectoryExists(_settingsStorePath);
+            WriteAllTextAtomic(_settingsStorePath, settingsSerialized);
+            RemoveStaleTempFiles();
+        }
     }
 
     /// <summary>

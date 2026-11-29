@@ -316,7 +316,7 @@ public class AutomationProcessor(
                 Log.Instance.Trace($"Running pipeline... [name={pipeline.Name}, trigger={pipeline.Trigger}, steps.Count={pipeline.Steps.Count}]");
 
                 var otherPipelines = pipelines.Where(p => p.Id != pipeline.Id).ToList();
-                await RunTrackedAsync(pipeline, otherPipelines, ct).ConfigureAwait(false);
+                await RunTrackedAsync(pipeline, otherPipelines, ct, startup: automationEvent is StartupAutomationEvent).ConfigureAwait(false);
 
                 if (ct.IsCancellationRequested)
                 {
@@ -347,7 +347,7 @@ public class AutomationProcessor(
     }
 
     /// <summary>Runs a pipeline, telling the loop guard while one that can change the power mode or preset runs.</summary>
-    private async Task RunTrackedAsync(AutomationPipeline pipeline, List<AutomationPipeline> otherPipelines, CancellationToken ct)
+    private async Task RunTrackedAsync(AutomationPipeline pipeline, List<AutomationPipeline> otherPipelines, CancellationToken ct, bool startup = false)
     {
         var causing = AutomationLoopGuard.CanCauseEvents(pipeline.GetAllSteps(otherPipelines));
         if (causing)
@@ -355,7 +355,7 @@ public class AutomationProcessor(
 
         try
         {
-            await pipeline.RunAsync(otherPipelines, ct).ConfigureAwait(false);
+            await pipeline.RunAsync(otherPipelines, ct, startup).ConfigureAwait(false);
         }
         finally
         {

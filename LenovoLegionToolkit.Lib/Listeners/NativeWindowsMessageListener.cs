@@ -14,6 +14,7 @@ using LenovoLegionToolkit.Lib.Features;
 using LenovoLegionToolkit.Lib.Features.Hybrid.Notify;
 using LenovoLegionToolkit.Lib.Messaging;
 using LenovoLegionToolkit.Lib.Messaging.Messages;
+using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.Lib.System;
 using LenovoLegionToolkit.Lib.Utils;
 
@@ -31,11 +32,15 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     }
 
     private readonly IMainThreadDispatcher _mainThreadDispatcher;
-    private readonly DGPUNotify _dgpuNotify;
-    private readonly SmartFnLockController _smartFnLockController;
-    private readonly PowerModeFeature _powerModeFeature;
+    private readonly DGPUNotify? _dgpuNotify;
+    private readonly SmartFnLockController? _smartFnLockController;
+    private readonly PowerModeFeature? _powerModeFeature;
+    private readonly Func<bool> _isKeyboardHookWanted;
 
     private readonly HOOKPROC _kbProc;
+
+    /// <summary>Game-safe mode has the keyboard hook removed (see <see cref="SetKeyboardHookSuspendedAsync"/>).</summary>
+    private bool _keyboardHookSuspended;
 
     private readonly TaskCompletionSource _isMonitorOnTaskCompletionSource = new();
     private readonly TaskCompletionSource _isLidOpenTaskCompletionSource = new();
@@ -54,16 +59,47 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
     public event EventHandler<ChangedEventArgs>? Changed;
 
-    public NativeWindowsMessageListener(IMainThreadDispatcher mainThreadDispatcher, DGPUNotify dgpuNotify, SmartFnLockController smartFnLockController, PowerModeFeature powerModeFeature)
+    public NativeWindowsMessageListener(IMainThreadDispatcher mainThreadDispatcher, DGPUNotify dgpuNotify, SmartFnLockController smartFnLockController, PowerModeFeature powerModeFeature,
+        NotificationSettings notificationSettings, ApplicationSettings applicationSettings)
+        : this(mainThreadDispatcher, dgpuNotify, smartFnLockController, powerModeFeature, () => IsKeyboardHookNeeded(
+            notificationSettings.Store.DontShowNotifications,
+            notificationSettings.Store.Notifications.CapsLock,
+            notificationSettings.Store.Notifications.NumLock,
+            applicationSettings.Store.SmartFnLockFlags != 0))
+    { }
+
+    /// <summary>
+    /// For tests: whether the keyboard hook is wanted is supplied by the caller, and the dGPU, Smart Fn Lock and power
+    /// mode parts can be left out (they are only used when their events arrive).
+    /// </summary>
+    internal NativeWindowsMessageListener(IMainThreadDispatcher mainThreadDispatcher, DGPUNotify? dgpuNotify, SmartFnLockController? smartFnLockController, PowerModeFeature? powerModeFeature,
+        Func<bool> isKeyboardHookWanted)
     {
         _mainThreadDispatcher = mainThreadDispatcher;
         _dgpuNotify = dgpuNotify;
         _smartFnLockController = smartFnLockController;
         _powerModeFeature = powerModeFeature;
+        _isKeyboardHookWanted = isKeyboardHookWanted;
 
+        ReadLockKeyStates();
+        _kbProc = LowLevelKeyboardProc;
+    }
+
+    /// <summary>
+    /// The system-wide keyboard hook is only for the Caps Lock / Num Lock pop-ups and Smart Fn Lock. It runs on the UI
+    /// thread, so every key press in every app passed through it even with both off; and when the UI thread was busy
+    /// for too long, Windows removed the hook without a word.
+    /// </summary>
+    internal static bool IsKeyboardHookNeeded(bool notificationsOff, bool capsLockNotification, bool numLockNotification, bool smartFnLockOn) =>
+        smartFnLockOn || (!notificationsOff && (capsLockNotification || numLockNotification));
+
+    /// <summary>Whether the keyboard hook is installed right now.</summary>
+    internal bool IsKeyboardHookInstalled => _kbHook != default;
+
+    private void ReadLockKeyStates()
+    {
         _lastCapslockState = (PInvoke.GetKeyState((int)VIRTUAL_KEY.VK_CAPITAL) & 0x1) != 0;
         _lastNumlockState = (PInvoke.GetKeyState((int)VIRTUAL_KEY.VK_NUMLOCK) & 0x1) != 0;
-        _kbProc = LowLevelKeyboardProc;
     }
 
     public async Task TurnOffMonitorAsync()
@@ -78,13 +114,17 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
     public Task StartAsync() => _mainThreadDispatcher.DispatchAsync(() =>
     {
+        // A second start would open a second window and register everything twice.
+        if (Handle != IntPtr.Zero)
+            return Task.CompletedTask;
+
         CreateHandle(new CreateParams
         {
             Caption = "LenovoLegionToolkit_MessageWindow",
             Parent = new IntPtr(-3)
         });
 
-        _kbHook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, HINSTANCE.Null, 0);
+        UpdateKeyboardHook();
 
         _deviceNotificationHandle = RegisterDeviceNotification(Handle);
         _consoleDisplayStateNotificationHandle = RegisterPowerNotification(PInvoke.GUID_CONSOLE_DISPLAY_STATE);
@@ -100,41 +140,99 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     /// </summary>
     public async Task SetKeyboardHookSuspendedAsync(bool suspended)
     {
+        var removed = false;
         await _mainThreadDispatcher.DispatchAsync(() =>
         {
-            if (suspended && _kbHook != default)
-            {
-                PInvoke.UnhookWindowsHookEx(_kbHook);
-                _kbHook = default;
-            }
-            else if (!suspended && _kbHook == default && Handle != IntPtr.Zero)
-            {
-                _kbHook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, HINSTANCE.Null, 0);
-            }
-
+            _keyboardHookSuspended = suspended;
+            removed = UpdateKeyboardHook() == false;
             return Task.CompletedTask;
         }).ConfigureAwait(false);
 
-        if (suspended)
+        if (suspended || removed)
             await ReleaseSmartFnLockAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Installs or removes the keyboard hook to match the settings: call after the Caps Lock / Num Lock notification
+    /// or Smart Fn Lock settings change.
+    /// </summary>
+    public async Task RefreshKeyboardHookAsync()
+    {
+        var removed = false;
+        await _mainThreadDispatcher.DispatchAsync(() =>
+        {
+            removed = UpdateKeyboardHook() == false;
+            return Task.CompletedTask;
+        }).ConfigureAwait(false);
+
+        if (removed)
+            await ReleaseSmartFnLockAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// On the UI thread: installs the hook when it is wanted and not suspended, removes it otherwise. Returns true when
+    /// it was installed now, false when it was removed now, null when nothing changed.
+    /// </summary>
+    private bool? UpdateKeyboardHook()
+    {
+        bool wanted;
+        try
+        {
+            wanted = Handle != IntPtr.Zero && !_keyboardHookSuspended && _isKeyboardHookWanted();
+        }
+        catch (Exception ex)
+        {
+            // The settings couldn't be read: keep the features working, as before this check existed.
+            Log.Instance.Trace($"Couldn't tell whether the keyboard hook is needed; keeping it on.", ex);
+            wanted = Handle != IntPtr.Zero && !_keyboardHookSuspended;
+        }
+
+        if (wanted && _kbHook == default)
+        {
+            // The lock keys may have changed while there was no hook: no pop-up for that change.
+            ReadLockKeyStates();
+            _kbHook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, HINSTANCE.Null, 0);
+            Log.Instance.Trace($"Keyboard hook installed (Caps Lock / Num Lock pop-ups, Smart Fn Lock).");
+            return true;
+        }
+
+        if (!wanted && _kbHook != default)
+        {
+            PInvoke.UnhookWindowsHookEx(_kbHook);
+            _kbHook = default;
+            Log.Instance.Trace($"Keyboard hook removed. [suspended={_keyboardHookSuspended}]");
+            return false;
+        }
+
+        return null;
     }
 
     public async Task StopAsync()
     {
         await _mainThreadDispatcher.DispatchAsync(() =>
         {
-            PInvoke.UnhookWindowsHookEx(_kbHook);
+            if (_kbHook != default)
+                PInvoke.UnhookWindowsHookEx(_kbHook);
 
-            PInvoke.UnregisterDeviceNotification(_deviceNotificationHandle);
-            PInvoke.UnregisterPowerSettingNotification(_consoleDisplayStateNotificationHandle);
-            PInvoke.UnregisterPowerSettingNotification(_lidSwitchStateChangeNotificationHandle);
-            PInvoke.UnregisterPowerSettingNotification(_powerSavingStateChangeNotificationHandle);
+            if (_deviceNotificationHandle != default)
+                PInvoke.UnregisterDeviceNotification(_deviceNotificationHandle);
+            if (_consoleDisplayStateNotificationHandle != default)
+                PInvoke.UnregisterPowerSettingNotification(_consoleDisplayStateNotificationHandle);
+            if (_lidSwitchStateChangeNotificationHandle != default)
+                PInvoke.UnregisterPowerSettingNotification(_lidSwitchStateChangeNotificationHandle);
+            if (_powerSavingStateChangeNotificationHandle != default)
+                PInvoke.UnregisterPowerSettingNotification(_powerSavingStateChangeNotificationHandle);
 
+            // Every handle is cleared, so a second stop doesn't release them again.
             _kbHook = default;
             _deviceNotificationHandle = default;
             _consoleDisplayStateNotificationHandle = default;
+            _lidSwitchStateChangeNotificationHandle = default;
+            _powerSavingStateChangeNotificationHandle = default;
 
-            ReleaseHandle();
+            // Destroyed, not just let go: ReleaseHandle left the hidden window behind.
+            if (Handle != IntPtr.Zero)
+                DestroyHandle();
 
             return Task.CompletedTask;
         }).ConfigureAwait(false);
@@ -148,6 +246,9 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     /// </summary>
     private async Task ReleaseSmartFnLockAsync()
     {
+        if (_smartFnLockController is null)
+            return;
+
         try
         {
             await _smartFnLockController.KeysNoLongerSeenAsync().WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
@@ -360,7 +461,10 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
     private void OnBatterySaverDisabled()
     {
-        Task.Run(() => _powerModeFeature.EnsureCorrectWindowsPowerSettingsAreSetAsync()).Forget("Re-applying the Windows power settings after battery saver turned off");
+        if (_powerModeFeature is not { } powerModeFeature)
+            return;
+
+        Task.Run(() => powerModeFeature.EnsureCorrectWindowsPowerSettingsAreSetAsync()).Forget("Re-applying the Windows power settings after battery saver turned off");
     }
 
     private void OnDeviceConnected(string name)
@@ -396,11 +500,14 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
     private void OnDisplayDeviceChanged()
     {
-        Task.Run(async () =>
+        if (_dgpuNotify is { } dgpuNotify)
         {
-            if (await _dgpuNotify.IsSupportedAsync().ConfigureAwait(false))
-                await _dgpuNotify.NotifyAsync().ConfigureAwait(false);
-        }).Forget("Telling the dGPU about a display change");
+            Task.Run(async () =>
+            {
+                if (await dgpuNotify.IsSupportedAsync().ConfigureAwait(false))
+                    await dgpuNotify.NotifyAsync().ConfigureAwait(false);
+            }).Forget("Telling the dGPU about a display change");
+        }
 
         RaiseChanged(NativeWindowsMessage.DisplayDeviceChanged);
     }
@@ -414,7 +521,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
         ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
 
-        _smartFnLockController.OnKeyboardEvent(wParam.Value, kbStruct);
+        _smartFnLockController?.OnKeyboardEvent(wParam.Value, kbStruct);
 
         if (wParam.Value != PInvoke.WM_KEYUP)
             return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);

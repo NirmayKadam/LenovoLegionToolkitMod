@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Extensions;
+using LenovoLegionToolkit.Lib.Listeners;
 using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.Lib.SoftwareDisabler;
 using LenovoLegionToolkit.WPF.Extensions;
@@ -68,6 +69,9 @@ public partial class SettingsSpecialKeyControl
 
         _settings.Store.SmartFnLockFlags = modifierKey;
         _settings.SynchronizeStore();
+
+        // Smart Fn Lock needs the keyboard hook; it is only installed while something uses it.
+        IoCContainer.Resolve<NativeWindowsMessageListener>().RefreshKeyboardHookAsync().Forget("Updating the keyboard hook after Smart Fn Lock changed");
     }
 
     private void ExcludeRefreshRates_Click(object sender, RoutedEventArgs e)

@@ -39,6 +39,9 @@ public class ConsumerControlKeyListener(IMainThreadDispatcher mainThreadDispatch
 
     public Task StartAsync() => mainThreadDispatcher.DispatchAsync(() =>
     {
+        if (Handle != IntPtr.Zero)
+            return Task.CompletedTask;
+
         CreateHandle(new CreateParams
         {
             Caption = "LenovoLegionToolkit_ConsumerControlKeyListenerWindow",
@@ -50,11 +53,31 @@ public class ConsumerControlKeyListener(IMainThreadDispatcher mainThreadDispatch
         return Task.CompletedTask;
     });
 
+    /// <summary>
+    /// Tells Windows to stop sending media-key input to this app, then closes the listening window. (It used to only
+    /// let go of the window, which stayed open and stayed registered for the input.)
+    /// </summary>
     public Task StopAsync() => mainThreadDispatcher.DispatchAsync(() =>
     {
-        ReleaseHandle();
+        if (Handle == IntPtr.Zero)
+            return Task.CompletedTask;
+
+        UnregisterRawInput();
+        DestroyHandle();
         return Task.CompletedTask;
     });
+
+    private static void UnregisterRawInput()
+    {
+        var devices = new RAWINPUTDEVICE[1];
+        devices[0].usUsagePage = UsagePageConsumerControl;
+        devices[0].usUsage = UsageConsumerControl;
+        devices[0].dwFlags = RAWINPUTDEVICE_FLAGS.RIDEV_REMOVE;
+        devices[0].hwndTarget = HWND.Null;
+
+        if (!PInvoke.RegisterRawInputDevices(devices, (uint)Marshal.SizeOf<RAWINPUTDEVICE>()))
+            Log.Instance.Trace($"Failed to remove consumer control raw input. [error={Marshal.GetLastWin32Error()}]");
+    }
 
     private void RegisterRawInput()
     {

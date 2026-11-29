@@ -20,7 +20,7 @@ public class UiThreadRuleTests
 {
     private static readonly Dictionary<string, (int Count, string Why)> AllowedOffTheUiThread = new()
     {
-        [Path.Combine("Controls", "Dashboard", "UsageOverviewControl.xaml.cs")] = (6, "ReadLoopAsync runs on a pool thread and posts each reading to the UI (the sixth: its wait while minimized)"),
+        [Path.Combine("Controls", "Dashboard", "UsageOverviewControl.xaml.cs")] = (4, "ReadLoopAsync runs on a pool thread and posts each reading to the UI (the waits moved to ShownOnlyLoop in Round 30F)"),
         [Path.Combine("Controls", "Dashboard", "SensorsControlV2.xaml.cs")] = (1, "inside Task.Run: the sensor read itself"),
         [Path.Combine("Windows", "MainWindow.xaml.cs")] = (4, "inside Task.Run: the conflicting-software checks, whose results arrive through events"),
         [Path.Combine("Windows", "Dashboard", "GodModeSettingsWindow.xaml.cs")] = (1, "IsBiosOcEnabledAsync only reads WMI and returns a bool"),

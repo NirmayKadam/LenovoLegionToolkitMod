@@ -6953,6 +6953,9 @@ When the game ends, LLT puts the apps&apos; priority and the services back. It n
   <data name="UiFreeze_Notification" xml:space="preserve">
     <value>Indra&apos;s window didn&apos;t respond for {0} s ({1}). A report was saved in the log folder.</value>
   </data>
+  <data name="Osd_OpenFailed_Notification" xml:space="preserve">
+    <value>The on-screen display couldn&apos;t open. A report was saved in the log folder.</value>
+  </data>
   <data name="Help_Feature_ChargeThreshold_What" xml:space="preserve">
     <value>Charging stops at the Stop value and starts again only once the battery is below the Start value, so it doesn&apos;t sit at 100% while plugged in. It uses the charge settings of Lenovo&apos;s power management driver and is shown only on laptops that have it (mostly ThinkPads).</value>
   </data>

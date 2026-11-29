@@ -91,32 +91,23 @@ public static partial class WMI
         }
     }
 
-    private static LambdaDisposable Listen(string scope, FormattableString query, Action<PropertyDataCollection> handler)
+    /// <summary>
+    /// Listens for a WMI event. The watcher restarts by itself if Windows stops it (see
+    /// <see cref="ResilientEventWatcher"/>); a watcher that can't start is released and the error thrown.
+    /// </summary>
+    private static IDisposable Listen(string scope, FormattableString query, Action<PropertyDataCollection> handler)
     {
         var queryFormatted = query.ToString(WMIPropertyValueFormatter.Instance);
-        var watcher = new ManagementEventWatcher(scope, queryFormatted);
-        // Runs on a WMI thread: an exception escaping here would end the whole app.
-        watcher.EventArrived += (_, e) =>
-        {
-            try
+        return ResilientEventWatcher.Start(
+            () => new ManagementEventWatcher(scope, queryFormatted),
+            e =>
             {
                 // Released right after the handler has read it (one per process start or stop; left to the finalizer
                 // before, which piled up work on the finalizer thread).
                 using var newEvent = e.NewEvent;
                 handler(newEvent.Properties);
-            }
-            catch (Exception ex)
-            {
-                Log.Instance.Trace($"Handling a WMI event failed. [scope={scope}, query={queryFormatted}]", ex);
-            }
-        };
-        watcher.Start();
-
-        return new LambdaDisposable(() =>
-        {
-            watcher.Stop();
-            watcher.Dispose();
-        });
+            },
+            $"scope={scope}, query={queryFormatted}");
     }
 
     private static async Task<IEnumerable<T>> ReadAsync<T>(string scope, FormattableString query, Func<PropertyDataCollection, T> converter)

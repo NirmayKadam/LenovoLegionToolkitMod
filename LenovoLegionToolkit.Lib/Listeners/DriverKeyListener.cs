@@ -11,7 +11,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Windows.Win32;
 using Windows.Win32.Foundation;
-using static System.Windows.Forms.AxHost;
 
 namespace LenovoLegionToolkit.Lib.Listeners;
 
@@ -43,7 +42,10 @@ public class DriverKeyListener(
             return Task.CompletedTask;
 
         _cancellationTokenSource = new();
-        _listenTask = Task.Run(() => HandlerAsync(_cancellationTokenSource.Token));
+        var token = _cancellationTokenSource.Token;
+        // A thread of its own: it waits for key presses for the whole run, and on a shared pool thread it took one
+        // away from all of Indra's other background work.
+        _listenTask = Task.Factory.StartNew(() => Listen(token), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         return Task.CompletedTask;
     }
@@ -56,12 +58,16 @@ public class DriverKeyListener(
         _cancellationTokenSource = null;
 
         if (_listenTask is not null)
-            await _listenTask;
+            await _listenTask.ConfigureAwait(false);
 
         _listenTask = null;
     }
 
-    private async Task HandlerAsync(CancellationToken token)
+    /// <summary>
+    /// The wait loop, on its own thread. Each key press is handled before the next wait (as before); the handling
+    /// itself is asynchronous, and this thread waits for it.
+    /// </summary>
+    private void Listen(CancellationToken token)
     {
         try
         {
@@ -87,28 +93,13 @@ public class DriverKeyListener(
 
                 try
                 {
-                    if (await fnKeysDisabler.GetStatusAsync().ConfigureAwait(false) == SoftwareStatus.Enabled)
-                    {
-                        Log.Instance.Trace($"Ignoring, FnKeys are enabled.");
-                        continue;
-                    }
-
-                    var getValueResult = GetValue(out var value);
-                    if (!getValueResult)
-                        PInvokeExtensions.ThrowIfWin32Error("DeviceIoControl, getValueResult");
-
-                    var key = (DriverKey)value;
-                    Log.Instance.Trace($"Event received. [key={key}, value={value}]");
-
-                    if (!DiscoveryMode)
-                        await OnChangedAsync(key).ConfigureAwait(false);
-                    Changed?.Invoke(this, new(key, value));
+                    HandleKeyPressAsync().GetAwaiter().GetResult();
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // One failed key press used to end listening until Indra restarted; the next press is read again.
                     Log.Instance.Trace($"Handling a key press failed; still listening.", ex);
-                    await Task.Delay(TimeSpan.FromMilliseconds(250), token).ConfigureAwait(false);
+                    token.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(250));
                 }
             }
         }
@@ -118,6 +109,26 @@ public class DriverKeyListener(
         {
             Log.Instance.Trace($"Unknown error.", ex);
         }
+    }
+
+    private async Task HandleKeyPressAsync()
+    {
+        if (await fnKeysDisabler.GetStatusAsync().ConfigureAwait(false) == SoftwareStatus.Enabled)
+        {
+            Log.Instance.Trace($"Ignoring, FnKeys are enabled.");
+            return;
+        }
+
+        var getValueResult = GetValue(out var value);
+        if (!getValueResult)
+            PInvokeExtensions.ThrowIfWin32Error("DeviceIoControl, getValueResult");
+
+        var key = (DriverKey)value;
+        Log.Instance.Trace($"Event received. [key={key}, value={value}]");
+
+        if (!DiscoveryMode)
+            await OnChangedAsync(key).ConfigureAwait(false);
+        Changed?.Invoke(this, new(key, value));
     }
 
     private async Task OnChangedAsync(DriverKey value)

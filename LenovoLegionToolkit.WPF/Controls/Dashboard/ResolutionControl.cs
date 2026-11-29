@@ -28,6 +28,10 @@ public class ResolutionControl : AbstractComboBoxFeatureCardControl<Resolution>
         await base.OnRefreshAsync();
 
         Visibility = ItemsCount < 2 ? Visibility.Collapsed : Visibility.Visible;
+
+        // No modes at all: the screen isn't ready yet (just after start-up), not a screen with one mode.
+        if (ItemsCount == 0)
+            RetryWhenReady();
     }
 
     protected override string ComboBoxItemDisplayName(Resolution value)

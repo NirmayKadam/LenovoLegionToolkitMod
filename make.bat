@@ -13,10 +13,13 @@ for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd"') do 
 
 SET PATH=%PATH%;"C:\Program Files (x86)\Inno Setup 6"
 
-dotnet publish LenovoLegionToolkit.WPF -c release -o build /p:DebugType=None /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
-dotnet publish LenovoLegionToolkit.SpectrumTester -c release -o build /p:DebugType=None /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
-dotnet publish LenovoLegionToolkit.Probe -c release -o build /p:DebugType=None /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
-dotnet publish LenovoLegionToolkit.CLI -c release -o build /p:DebugType=None /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
+REM Debug info is embedded in the DLLs, so error reports in the log folder name the file and line. Build paths in it
+REM are replaced by /_/ (ContinuousIntegrationBuild), so no local folder names end up in the release.
+
+dotnet publish LenovoLegionToolkit.WPF -c release -o build /p:DebugType=embedded /p:ContinuousIntegrationBuild=true /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
+dotnet publish LenovoLegionToolkit.SpectrumTester -c release -o build /p:DebugType=embedded /p:ContinuousIntegrationBuild=true /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
+dotnet publish LenovoLegionToolkit.Probe -c release -o build /p:DebugType=embedded /p:ContinuousIntegrationBuild=true /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
+dotnet publish LenovoLegionToolkit.CLI -c release -o build /p:DebugType=embedded /p:ContinuousIntegrationBuild=true /p:FileVersion=%VERSION% /p:Version=%VERSION% || exit /b
 
 echo Copying packaging files...
 SET USE_MANIFEST=

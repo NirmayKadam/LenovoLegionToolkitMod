@@ -102,7 +102,8 @@ public class PowerListener(IMainThreadDispatcher mainThreadDispatcher) : NativeW
 
             _powerPersonalityNotificationHandle = HPOWERNOTIFY.Null;
 
-            ReleaseHandle();
+            // Destroyed, not just let go: ReleaseHandle left the hidden window behind, one more on every start.
+            DestroyHandle();
 
             Log.Instance.Trace($"Overlay tracking stopped.");
 

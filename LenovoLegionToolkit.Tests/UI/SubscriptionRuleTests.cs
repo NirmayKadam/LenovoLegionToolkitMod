@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace LenovoLegionToolkit.Tests.UI;
+
+/// <summary>
+/// Every window, page and control that listens on the app's message bus also stops listening. The bus keeps each
+/// handler (and through it the window or card) alive, so a card that subscribed on every load and never unsubscribed
+/// (the refresh-rate card from Lenovo Legion Toolkit 2.38) stayed in memory and refreshed once more per load.
+/// Reads the real sources.
+/// </summary>
+public class SubscriptionRuleTests
+{
+    // Live as long as the app: they never need to stop listening.
+    private static readonly HashSet<string> AppLifetime =
+    [
+        "App.xaml.cs",
+        Path.Combine("Utils", "NotificationsManager.cs"),
+    ];
+
+    private static readonly Regex Subscribe = new(@"MessagingCenter\.Subscribe<([\w<>\.]+?)>\(");
+    private static readonly Regex UnsubscribeType = new(@"MessagingCenter\.Unsubscribe<([\w<>\.]+?)>\(");
+    private static readonly Regex UnsubscribeAll = new(@"MessagingCenter\.Unsubscribe\(\s*this\s*\)");
+
+    internal static IReadOnlyList<string> MissingUnsubscribes(string source)
+    {
+        var subscribed = Subscribe.Matches(source).Select(m => m.Groups[1].Value).Distinct();
+        if (UnsubscribeAll.IsMatch(source))
+            return [];
+
+        var unsubscribed = UnsubscribeType.Matches(source).Select(m => m.Groups[1].Value).ToHashSet();
+        return subscribed.Where(type => !unsubscribed.Contains(type)).ToList();
+    }
+
+    [Fact]
+    public void TheCheck_FindsASubscriptionWithoutUnsubscribe()
+    {
+        // The refresh-rate card as it came from 2.38.
+        const string before = "protected override void OnFinishedLoading() { MessagingCenter.Subscribe<FeatureStateMessage<RefreshRate>>(this, () => { }); }";
+        Assert.Equal(["FeatureStateMessage<RefreshRate>"], MissingUnsubscribes(before));
+
+        Assert.Empty(MissingUnsubscribes(before + " MessagingCenter.Unsubscribe<FeatureStateMessage<RefreshRate>>(this);"));
+        Assert.Empty(MissingUnsubscribes(before + " Closed += (_, _) => MessagingCenter.Unsubscribe(this);"));
+    }
+
+    [Fact]
+    public void EveryUiSubscription_IsRemovedAgain()
+    {
+        var wpf = Path.Combine(HelpContentTests.FindRepositoryRoot(), "LenovoLegionToolkit.WPF");
+        var offenders = Directory.GetFiles(wpf, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Select(f => (Relative: Path.GetRelativePath(wpf, f), Missing: MissingUnsubscribes(File.ReadAllText(f))))
+            .Where(x => x.Missing.Count > 0 && !AppLifetime.Contains(x.Relative))
+            .Select(x => $"{x.Relative}: {string.Join(", ", x.Missing)}")
+            .ToList();
+
+        Assert.True(offenders.Count == 0, "Subscribed without unsubscribing:\n" + string.Join("\n", offenders));
+    }
+
+    // ---- Events of the app's services (Round 30F) ----
+
+    private static readonly Regex ResolvedField = new(@"(?:private|protected) readonly [\w<>\.]+ (_\w+) = IoCContainer\.Resolve");
+
+    /// <summary>
+    /// A window or control that subscribes to an event of a service it got from the container (a controller or
+    /// listener that lives as long as the app) must remove the handler again, or the service keeps the window or card
+    /// alive. A named handler needs its <c>-=</c> in the same file (as <c>WhileLoaded</c> pairs give); a lambda can't be
+    /// removed at all.
+    /// </summary>
+    internal static IReadOnlyList<string> UnremovedServiceHandlers(string source)
+    {
+        var problems = new List<string>();
+        foreach (var field in ResolvedField.Matches(source).Select(m => m.Groups[1].Value).Distinct())
+        {
+            var subscribe = new Regex(Regex.Escape(field) + @"\.(\w+)\s*\+=\s*([^;,)]+)");
+            foreach (Match m in subscribe.Matches(source))
+            {
+                var eventName = m.Groups[1].Value;
+                var handler = m.Groups[2].Value.Trim();
+
+                if (handler.StartsWith('(') || handler.StartsWith("async", global::System.StringComparison.Ordinal) || handler.StartsWith("delegate", global::System.StringComparison.Ordinal))
+                    problems.Add($"{field}.{eventName} (a lambda can't be removed)");
+                else if (!source.Contains($"{field}.{eventName} -= {handler}"))
+                    problems.Add($"{field}.{eventName} += {handler}");
+            }
+        }
+
+        return problems;
+    }
+
+    [Fact]
+    public void TheServiceCheck_FindsAHandlerThatStays()
+    {
+        const string field = "private readonly GpuController _gpu = IoCContainer.Resolve<GpuController>();";
+
+        Assert.Equal(["_gpu.Refreshed += Gpu_Refreshed"], UnremovedServiceHandlers(field + " void Load() { _gpu.Refreshed += Gpu_Refreshed; }"));
+        Assert.Single(UnremovedServiceHandlers(field + " void Load() { _gpu.Refreshed += (_, _) => Refresh(); }"));
+        Assert.Empty(UnremovedServiceHandlers(field + " this.WhileLoaded(() => _gpu.Refreshed += Gpu_Refreshed, () => _gpu.Refreshed -= Gpu_Refreshed);"));
+    }
+
+    [Fact]
+    public void EveryServiceHandler_InTheUi_IsRemovedAgain()
+    {
+        var wpf = Path.Combine(HelpContentTests.FindRepositoryRoot(), "LenovoLegionToolkit.WPF");
+        var offenders = Directory.GetFiles(wpf, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .Select(f => (Relative: Path.GetRelativePath(wpf, f), Problems: UnremovedServiceHandlers(File.ReadAllText(f))))
+            .Where(x => x.Problems.Count > 0 && !AppLifetime.Contains(x.Relative))
+            .Select(x => $"{x.Relative}: {string.Join(", ", x.Problems)}")
+            .ToList();
+
+        Assert.True(offenders.Count == 0, "Service events subscribed without removing the handler:\n" + string.Join("\n", offenders));
+    }
+}

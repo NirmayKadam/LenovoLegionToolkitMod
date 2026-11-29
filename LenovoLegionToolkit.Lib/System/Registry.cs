@@ -10,6 +10,7 @@ using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.System.Registry;
 using LenovoLegionToolkit.Lib.Extensions;
+using LenovoLegionToolkit.Lib.System.Management;
 using LenovoLegionToolkit.Lib.Utils;
 using Microsoft.Win32;
 
@@ -22,7 +23,10 @@ public static class Registry
     public static IAsyncDisposable ObserveKey(string hive, string subKey, bool includeSubtreeChanges, Action handler)
     {
         var cancellationTokenSource = new CancellationTokenSource();
-        var task = Task.Run(() => Handler(cancellationTokenSource.Token), cancellationTokenSource.Token);
+        // A thread of its own: the watch waits for the whole run, and on a shared pool thread it took one away from
+        // all of Indra's other background work.
+        var task = Task.Factory.StartNew(() => Handler(cancellationTokenSource.Token), cancellationTokenSource.Token,
+            TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
         return new LambdaAsyncDisposable(async () =>
         {
@@ -82,22 +86,17 @@ public static class Registry
 
         Log.Instance.Trace($"Starting listener... [hive={hive}, pathFormatted={pathFormatted}, key={valueName}]");
 
-        var watcher = new ManagementEventWatcher(pathFormatted);
-        // Runs on a WMI thread: an exception escaping here would end the whole app.
-        watcher.EventArrived += (_, e) =>
-        {
-            try
+        // Restarts by itself if Windows stops it; released if it can't start (see ResilientEventWatcher).
+        var watcher = ResilientEventWatcher.Start(
+            () => new ManagementEventWatcher(pathFormatted),
+            e =>
             {
-                Log.Instance.Trace($"Event arrived [classPath={e.NewEvent.ClassPath}, hive={hive}, pathFormatted={pathFormatted}, key={valueName}]");
+                using var newEvent = e.NewEvent;
+                Log.Instance.Trace($"Event arrived [classPath={newEvent.ClassPath}, hive={hive}, pathFormatted={pathFormatted}, key={valueName}]");
 
                 handler();
-            }
-            catch (Exception ex)
-            {
-                Log.Instance.Trace($"Handling a registry change failed. [hive={hive}, path={path}, key={valueName}]", ex);
-            }
-        };
-        watcher.Start();
+            },
+            $"registry value {hive}\\{path}\\{valueName}");
 
         Log.Instance.Trace($"Started listener [hive={hive}, pathFormatted={pathFormatted}, key={valueName}]");
 

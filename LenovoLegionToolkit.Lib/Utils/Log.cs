@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -28,6 +29,13 @@ public class Log
     private readonly object _lock = new();
     private readonly string _folderPath;
     private readonly string _logPath;
+
+    /// <summary>
+    /// The time at the start of each log line. Always written the same way: with the thread's culture, "/" came out as
+    /// "-" on some threads (for example en-IN) and as "/" on others in the same file.
+    /// </summary>
+    internal static string FormatTimestamp(DateTime time) => time.ToString("dd/MM/yyyy HH:mm:ss.fff", CultureInfo.InvariantCulture);
+
     private readonly Func<DateTime> _utcNow;
 
     /// <summary>How many error reports are kept in the log folder; older ones are deleted.</summary>
@@ -37,7 +45,11 @@ public class Log
 
     public string LogPath => _logPath;
 
-    private Log() : this(Path.Combine(Folders.AppData, "log"), () => DateTime.UtcNow) { }
+    private Log() : this(Path.Combine(Folders.AppData, "log"), () => DateTime.UtcNow)
+    {
+        // The writer is a background thread; what it hasn't written yet goes out before the app ends.
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Flush(TimeSpan.FromSeconds(1));
+    }
 
     /// <summary>For tests: a separate folder and clock, so the real log folder is never touched.</summary>
     internal Log(string folderPath, Func<DateTime> utcNow)
@@ -62,6 +74,9 @@ public class Log
     {
         try
         {
+            // The detailed log's last lines belong before the report (the app may be about to end).
+            Flush(TimeSpan.FromSeconds(1));
+
             var now = _utcNow();
             var key = $"{ex.GetType().FullName}|{ex.Message}|{ex.StackTrace?.Split('\n').FirstOrDefault()?.Trim()}";
 
@@ -95,7 +110,11 @@ public class Log
     {
         try
         {
-            if (count <= 0 || !File.Exists(_logPath))
+            if (count <= 0)
+                return [];
+
+            Flush(TimeSpan.FromSeconds(1));
+            if (!File.Exists(_logPath))
                 return [];
 
             using var stream = new FileStream(_logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -194,43 +213,162 @@ public class Log
         int lineNumber,
         string? caller)
     {
-        lock (_lock)
-        {
-            var lines = new List<string>
-            {
-                $"[{DateTime.Now:dd/MM/yyyy HH:mm:ss.fff}] [Thread Id: {Environment.CurrentManagedThreadId}] [{Path.GetFileName(file)}#{lineNumber}:{caller}] {message}"
-            };
-            if (ex is not null)
-            {
-                lines.Add(Serialize(ex));
-            }
+        // Built outside the lock: an exception's text can take a while.
+        var line = $"[{FormatTimestamp(DateTime.Now)}] [Thread Id: {Environment.CurrentManagedThreadId}] [{Path.GetFileName(file)}#{lineNumber}:{caller}] {message}";
+        var exceptionText = ex is null ? null : Serialize(ex);
 
 #if DEBUG
-            foreach (var line in lines)
-            {
-                Debug.WriteLine(line);
-            }
+        Debug.WriteLine(line);
+        if (exceptionText is not null)
+            Debug.WriteLine(exceptionText);
 #endif
 
+        lock (_lock)
+        {
+            var count = exceptionText is null ? 1 : 2;
+            if (_pending.Count + count > MaxPendingLines)
+            {
+                _dropped += count;
+            }
+            else
+            {
+                _pending.Add(line);
+                if (exceptionText is not null)
+                    _pending.Add(exceptionText);
+            }
+
+            _written.Reset();
+            if (!_writerRunning)
+            {
+                _writerRunning = true;
+                new Thread(() => WriterLoop(path)) { IsBackground = true, Name = "Indra log writer" }.Start();
+            }
+        }
+
+        _wake.Set();
+    }
+
+    // ---- Writing (Round 30G) ----
+    // Each line used to be written to disk by the thread that logged it, opening and closing the file every time, under
+    // one lock for the whole app. When the disk stalled (Windows Update), the window's thread waited with it, and the
+    // window stopped answering for up to 40 s. Now lines go to memory and one background thread writes them.
+
+    /// <summary>Lines kept waiting at most; beyond that (a disk that has stopped) new ones are dropped and counted.</summary>
+    internal const int MaxPendingLines = 20_000;
+
+    /// <summary>The writer thread ends after this long with nothing to write, and starts again with the next line.</summary>
+    private static readonly TimeSpan WriterIdleExit = TimeSpan.FromSeconds(10);
+
+    private List<string> _pending = [];
+    private int _dropped;
+    private bool _writerRunning;
+    private readonly AutoResetEvent _wake = new(false);
+    private readonly ManualResetEventSlim _written = new(true);
+
+    /// <summary>
+    /// Waits until every line logged so far is in the file, or <paramref name="timeout"/> has passed. True when all
+    /// is written. Never throws.
+    /// </summary>
+    public bool Flush(TimeSpan timeout)
+    {
+        try
+        {
+            return _written.Wait(timeout);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void WriterLoop(string path)
+    {
+        try
+        {
+            while (true)
+            {
+                List<string>? batch = null;
+                var dropped = 0;
+                lock (_lock)
+                {
+                    if (_pending.Count == 0 && _dropped == 0)
+                    {
+                        _written.Set();
+                    }
+                    else
+                    {
+                        batch = _pending;
+                        dropped = _dropped;
+                        _pending = [];
+                        _dropped = 0;
+                    }
+                }
+
+                if (batch is not null)
+                {
+                    WriteBatch(path, batch, dropped);
+                    continue;
+                }
+
+                if (_wake.WaitOne(WriterIdleExit))
+                    continue;
+
+                lock (_lock)
+                {
+                    if (_pending.Count == 0 && _dropped == 0)
+                    {
+                        _writerRunning = false;
+                        return;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // The log must never take the app down. The next line starts a new writer.
+            lock (_lock)
+            {
+                _writerRunning = false;
+                _written.Set();
+            }
+        }
+    }
+
+    /// <summary>For tests: runs on the writer thread before each write, to hold it as a stalled disk would.</summary>
+    internal Action? BeforeWriteForTests { get; set; }
+
+    private void WriteBatch(string path, List<string> lines, int dropped)
+    {
+        BeforeWriteForTests?.Invoke();
+
+        if (dropped > 0)
+            lines.Insert(0, $"[{FormatTimestamp(DateTime.Now)}] [Log] {dropped} lines were dropped: the disk didn't keep up.");
+
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
             try
             {
-                File.AppendAllLines(path, lines);
+                // Others may read the log (the freeze report) and write it (another copy of Indra) meanwhile.
+                using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                using var writer = new StreamWriter(stream);
+                foreach (var l in lines)
+                    writer.WriteLine(l);
+                return;
             }
-            catch (DirectoryNotFoundException)
+            catch (DirectoryNotFoundException) when (attempt == 0)
             {
                 try
                 {
                     Directory.CreateDirectory(_folderPath);
-                    File.AppendAllLines(path, lines);
                 }
                 catch
                 {
-                    // Ignored
+                    return;
                 }
             }
             catch
             {
-                // Ignored
+                return;   // as before: a line that can't be written is lost, never an error
             }
         }
     }

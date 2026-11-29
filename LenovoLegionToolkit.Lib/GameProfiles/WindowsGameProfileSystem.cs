@@ -56,12 +56,24 @@ internal sealed class WindowsGameProfileSystem : IGameProfileSystem
             using var process = Process.GetProcessById(processId);
             return new AppProcess(processId, process.StartTime.ToUniversalTime(), process.GetFileName(), process.SessionId, process.PriorityClass, ReadThrottle(processId));
         }
+        catch (Exception ex) when (IsGone(ex))
+        {
+            // Common, not a fault: closing an app's window also ends its other processes, which were next in line.
+            Log.Instance.Trace($"App process already ended. [pid={processId}]");
+            return null;
+        }
         catch (Exception ex)
         {
             Log.Instance.Trace($"Couldn't read app process. [pid={processId}]", ex);
             return null;
         }
     }
+
+    /// <summary>
+    /// The process is no longer running: <see cref="Process.GetProcessById(int)"/> says "not running"
+    /// (<see cref="ArgumentException"/>), or it ended while being read ("has exited", <see cref="InvalidOperationException"/>).
+    /// </summary>
+    internal static bool IsGone(Exception ex) => ex is ArgumentException or InvalidOperationException;
 
     public bool SetApp(int processId, DateTime startTimeUtc, ProcessPriorityClass priority, ThrottleState? throttle)
     {

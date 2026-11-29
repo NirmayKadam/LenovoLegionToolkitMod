@@ -293,7 +293,9 @@ public sealed class GameSafeModeTests : IDisposable
     /// Windows delivers a low-level keyboard hook's events only to the thread that installed it, and only while
     /// that thread runs a message loop. Game-safe mode resumes macros from a background timer thread, so the hook
     /// must still be installed on the thread that started macros (the UI thread), not on the timer's thread.
-    /// This installs a real hook for a moment; macros are off in a fresh settings object, so key presses pass straight through.
+    /// This installs a real hook for a moment. Since Round 30E the hook is only installed while macros are on and one
+    /// exists, so the settings have one, on F12: macros only ever start from the numeric keypad, so no key press can
+    /// play it and every key passes straight through.
     /// </summary>
     [Fact]
     public void Macros_ResumedFromABackgroundThread_HookIsInstalledOnTheStartingThread() => StaRunner.Run(() =>
@@ -302,7 +304,10 @@ public sealed class GameSafeModeTests : IDisposable
         var uiThread = Environment.CurrentManagedThreadId;
         var installedOn = new List<int>();
 
-        var controller = new MacroController(FreshMacroSettings()) { HookInstalledOnThread = installedOn.Add };
+        var settings = FreshMacroSettings();
+        settings.Store.IsEnabled = true;
+        settings.Store.Sequences = new() { [new MacroIdentifier(MacroSource.Keyboard, 0x7B)] = NeverPlayed };
+        var controller = new MacroController(settings) { HookInstalledOnThread = installedOn.Add };
         try
         {
             controller.Start();
@@ -316,6 +321,59 @@ public sealed class GameSafeModeTests : IDisposable
             resume.GetAwaiter().GetResult();
 
             Assert.Equal([uiThread, uiThread], installedOn);
+        }
+        finally
+        {
+            controller.Suspend();
+        }
+    });
+
+    /// <summary>A macro on F12 that presses and releases F24 (a key no app uses). Macros start only from the numeric keypad, so it never plays.</summary>
+    private static readonly MacroSequence NeverPlayed = new()
+    {
+        RepeatCount = 1,
+        Events =
+        [
+            new MacroEvent { Source = MacroSource.Keyboard, Direction = MacroDirection.Down, Key = 0x87 },
+            new MacroEvent { Source = MacroSource.Keyboard, Direction = MacroDirection.Up, Key = 0x87 },
+        ],
+    };
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]    // on, but no macro set up (as on the LOQ)
+    [InlineData(false, true, false)]    // a macro, but macros off
+    [InlineData(true, true, true)]
+    public void TheMacroHook_IsNeededOnlyWhileMacrosAreOnAndOneExists(bool enabled, bool hasMacro, bool needed)
+    {
+        MacroSequence[] sequences = hasMacro ? [NeverPlayed] : [new MacroSequence { Events = [] }];
+
+        Assert.Equal(needed, MacroController.IsHookNeeded(enabled, sequences));
+    }
+
+    [Fact]
+    public void TheMacroHook_FollowsTheSettings() => StaRunner.Run(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
+        var controller = new MacroController(FreshMacroSettings());
+        try
+        {
+            controller.Start();
+            Assert.False(controller.IsHookInstalled);   // nothing set up: no hook
+
+            controller.SetSequences(new() { [new MacroIdentifier(MacroSource.Keyboard, 0x7B)] = NeverPlayed });
+            Assert.False(controller.IsHookInstalled);   // a macro, but macros are off
+
+            controller.SetEnabled(true);
+            Assert.True(controller.IsHookInstalled);
+
+            controller.Suspend();                       // game-safe mode
+            Assert.False(controller.IsHookInstalled);
+            controller.Resume();
+            Assert.True(controller.IsHookInstalled);
+
+            controller.SetEnabled(false);
+            Assert.False(controller.IsHookInstalled);
         }
         finally
         {

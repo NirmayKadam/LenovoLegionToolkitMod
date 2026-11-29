@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.System;
@@ -94,21 +95,8 @@ public class ChargeThresholdFeature : IFeature<ChargeThreshold>
 
         var handle = Drivers.GetIbmPmDrv();
 
-        foreach (var (index, _) in batteries)
-        {
-            if (state.Enabled)
-            {
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_STOP, ToDriverRequest(index, state.Stop));
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_START, ToDriverRequest(index, state.Start));
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_MODE, ToDriverRequest(index, THRESHOLD_MODE_ENABLED));
-            }
-            else
-            {
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_STOP, ToDriverRequest(index, 0));
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_START, ToDriverRequest(index, 0));
-                SendCode(handle, Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_MODE, THRESHOLD_MODE_AUTOMATIC);
-            }
-        }
+        foreach (var (code, value) in DriverRequests(state, batteries.Select(b => b.Index)))
+            SendCode(handle, code, value);
 
         var actual = await GetStateAsync().ConfigureAwait(false);
 
@@ -186,7 +174,26 @@ public class ChargeThresholdFeature : IFeature<ChargeThreshold>
         return [.. result];
     }
 
-    private static uint ToDriverRequest(int index, int value) =>
+    /// <summary>
+    /// The driver calls for <paramref name="state"/>, battery by battery: Stop, then Start, then the mode. Every call
+    /// carries its battery's number, turning off included (turning off used to send the mode without it, so on a
+    /// laptop with two batteries only one was told).
+    /// </summary>
+    internal static (uint Code, uint Value)[] DriverRequests(ChargeThreshold state, IEnumerable<int> batteryIndexes)
+    {
+        var requests = new List<(uint, uint)>();
+
+        foreach (var index in batteryIndexes)
+        {
+            requests.Add((Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_STOP, ToDriverRequest(index, state.Enabled ? state.Stop : 0)));
+            requests.Add((Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_START, ToDriverRequest(index, state.Enabled ? state.Start : 0)));
+            requests.Add((Drivers.IOCTL_IBMPMDRV_CHARGE_THRESHOLD_MODE, ToDriverRequest(index, state.Enabled ? THRESHOLD_MODE_ENABLED : THRESHOLD_MODE_AUTOMATIC)));
+        }
+
+        return [.. requests];
+    }
+
+    internal static uint ToDriverRequest(int index, int value) =>
         ((uint)(index & DRIVER_REQUEST_INDEX_MASK) << DRIVER_REQUEST_INDEX_SHIFT) | (uint)value;
 
     private static void SendCode(SafeFileHandle handle, uint controlCode, uint value)

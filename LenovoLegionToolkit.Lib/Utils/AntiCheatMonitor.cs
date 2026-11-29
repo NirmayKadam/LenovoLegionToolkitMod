@@ -49,7 +49,25 @@ public sealed class AntiCheatMonitor : IDisposable
     {
         lock (_lock)
         {
-            _timer ??= new Timer(_ => Poll(), null, TimeSpan.Zero, interval);
+            _timer ??= new Timer(_ => PollUnlessBusy(), null, TimeSpan.Zero, interval);
+        }
+    }
+
+    /// <summary>1 while a timer check runs: a tick that comes meanwhile is skipped, so a stalled service query can't pile up a thread a second.</summary>
+    private int _timerCheckRunning;
+
+    private void PollUnlessBusy()
+    {
+        if (Interlocked.Exchange(ref _timerCheckRunning, 1) == 1)
+            return;
+
+        try
+        {
+            Poll();
+        }
+        finally
+        {
+            Volatile.Write(ref _timerCheckRunning, 0);
         }
     }
 

@@ -91,11 +91,16 @@ public class NotificationsManager
         // Turned on and off with the report itself (Settings → App behaviour → Game session report).
         NotificationType.GameSessionReport => true,
         NotificationType.UiFreeze => true,
+        NotificationType.OsdFailed => true,
         _ => throw new ArgumentException($"No mapping for notification type {type}.", nameof(type))
     };
 
-    /// <summary>The notification's text. Every type needs a case here.</summary>
-    internal static string Text(NotificationType type, object? args) => type switch
+    /// <summary>
+    /// The notification's text. Every type needs a case here. <paramref name="args"/> are the message's arguments as
+    /// an array: taken as one object (as they were from 2.36.26.0), <c>string.Format("{0}", args)</c> printed
+    /// "System.Object[]" instead of the value (Fn+Q showed it instead of the power mode).
+    /// </summary>
+    internal static string Text(NotificationType type, params object?[] args) => type switch
     {
         NotificationType.ACAdapterConnected => Resource.Notification_ACAdapterConnected,
         NotificationType.ACAdapterConnectedLowWattage => Resource.Notification_ACAdapterConnectedLowWattage,
@@ -151,6 +156,7 @@ public class NotificationsManager
         NotificationType.SafeStart => string.Format("{0}", args),
         NotificationType.GameSessionReport => string.Format("{0}", args),
         NotificationType.UiFreeze => string.Format("{0}", args),
+        NotificationType.OsdFailed => Resource.Osd_OpenFailed_Notification,
         _ => throw new ArgumentException($"No mapping for notification type {type}.", nameof(type))
     };
 
@@ -352,6 +358,7 @@ public class NotificationsManager
         NotificationType.SafeStart => SymbolRegular.ShieldError24,
         NotificationType.GameSessionReport => SymbolRegular.DataHistogram24,
         NotificationType.UiFreeze => SymbolRegular.Warning24,
+        NotificationType.OsdFailed => SymbolRegular.Warning24,
         _ => SymbolRegular.Question24,
     };
 

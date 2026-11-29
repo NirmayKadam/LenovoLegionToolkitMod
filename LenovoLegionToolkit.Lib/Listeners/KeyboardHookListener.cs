@@ -40,6 +40,9 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
 
     public Task StartAsync() => _mainThreadDispatcher.DispatchAsync(() =>
     {
+        if (Handle != IntPtr.Zero)
+            return Task.CompletedTask;
+
         CreateHandle(new CreateParams
         {
             Caption = "LenovoLegionToolkit_KeyboardHookListenerWindow",
@@ -54,16 +57,22 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
         return Task.CompletedTask;
     });
 
+    /// <summary>Removes the hook and closes the window (it used to only let go of the window, which stayed open).</summary>
     public Task StopAsync() => _mainThreadDispatcher.DispatchAsync(() =>
     {
-        PInvoke.UnhookWindowsHookEx(_hook);
+        if (!_hook.IsNull)
+            PInvoke.UnhookWindowsHookEx(_hook);
 
         _hook = HHOOK.Null;
 
-        ReleaseHandle();
+        if (Handle != IntPtr.Zero)
+            DestroyHandle();
 
         return Task.CompletedTask;
     });
+
+    /// <summary>Whether the low-level keyboard hook is installed right now.</summary>
+    public bool IsHookInstalled => !_hook.IsNull;
 
     private unsafe LRESULT HookProc(int nCode, WPARAM wParam, LPARAM lParam)
     {

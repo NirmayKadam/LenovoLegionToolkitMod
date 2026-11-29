@@ -563,7 +563,9 @@ public enum NotificationType
     /// <summary>A game ended: its session summary. Shown while the game session report is on.</summary>
     GameSessionReport,
     /// <summary>Indra's window answers again after not answering for a while; always shown.</summary>
-    UiFreeze
+    UiFreeze,
+    /// <summary>The OSD was turned on but couldn't open; always shown.</summary>
+    OsdFailed
 }
 
 public enum OneLevelWhiteKeyboardBacklightState

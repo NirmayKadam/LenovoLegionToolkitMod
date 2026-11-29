@@ -27,7 +27,13 @@ public class ResolutionFeature : IFeature<Resolution>
 
         Log.Instance.Trace($"Display found: {display}");
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            Log.Instance.Trace($"Display not ready yet; no resolutions to offer.");
+
+            return [];
+        }
 
         Log.Instance.Trace($"Current display settings: {currentSettings.ToExtendedString()}");
 
@@ -56,7 +62,14 @@ public class ResolutionFeature : IFeature<Resolution>
             return default(Resolution);
         }
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            Log.Instance.Trace($"Display not ready yet; no current resolution.");
+
+            return default(Resolution);
+        }
+
         var result = new Resolution(currentSettings.Resolution);
 
         Log.Instance.Trace($"Current resolution is {result} [currentSettings={currentSettings.ToExtendedString()}]");
@@ -73,7 +86,12 @@ public class ResolutionFeature : IFeature<Resolution>
             throw new InvalidOperationException("Display not found");
         }
 
-        var currentSettings = display.DisplayScreen.CurrentSetting;
+        var currentSettings = display.GetCurrentSettingIfReady();
+        if (currentSettings is null)
+        {
+            Log.Instance.Trace($"Display not ready yet");
+            throw new InvalidOperationException("Display not ready yet");
+        }
 
         if (currentSettings.Resolution == state)
         {

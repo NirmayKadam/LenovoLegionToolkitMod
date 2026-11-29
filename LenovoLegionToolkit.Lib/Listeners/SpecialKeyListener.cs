@@ -31,16 +31,20 @@ public class SpecialKeyListener(
     public bool DiscoveryMode { get; set; }
 
     private readonly ThrottleFirstDispatcher _refreshRateDispatcher = new(TimeSpan.FromSeconds(2), nameof(SpecialKeyListener));
-    private int _currentRawValue;
 
     protected override SpecialKey GetValue(int value)
     {
         Log.Instance.Trace($"Event received. [value={value}]");
-        _currentRawValue = value;
         return (SpecialKey)value;
     }
 
-    protected override ChangedEventArgs GetEventArgs(SpecialKey value) => new(value, _currentRawValue);
+    /// <summary>
+    /// The raw value is the key's own number. It used to be kept in a field shared by all events, so with two keys
+    /// moments apart (each handled on its own thread) one event could carry the other's number.
+    /// </summary>
+    protected override ChangedEventArgs GetEventArgs(SpecialKey value) => CreateEventArgs(value);
+
+    internal static ChangedEventArgs CreateEventArgs(SpecialKey value) => new(value, (int)value);
 
     protected override async Task OnChangedAsync(SpecialKey value)
     {

@@ -179,6 +179,28 @@ public static class DisplayExtensions
         }
     }
 
+    /// <summary>
+    /// The screen's current mode, or null while Windows has none to give yet. Just after start-up or a display change
+    /// it can report the display as invalid, no mode, or 0×0 at 0 Hz, and its list of modes isn't ready either;
+    /// reading on from there failed.
+    /// The cards ask again on their next refresh.
+    /// </summary>
+    public static DisplaySetting? GetCurrentSettingIfReady(this Display display)
+    {
+        // A game switching to full screen made Windows report the display as "Invalid" for a moment (the refresh rate
+        // card failed on it): nothing else is read from it then.
+        if (!display.IsValid)
+            return null;
+
+        var setting = display.DisplayScreen?.CurrentSetting;
+        return setting is not null && IsReadyMode(setting.Resolution.Width, setting.Resolution.Height, setting.Frequency)
+            ? setting
+            : null;
+    }
+
+    /// <summary>Whether a reported mode is a real one: a size and a refresh rate, not the 0×0 at 0 Hz of a screen still coming up.</summary>
+    internal static bool IsReadyMode(int width, int height, int frequency) => width > 0 && height > 0 && frequency > 0;
+
     public static DisplayAdvancedColorInfo GetAdvancedColorInfo(this Display display)
     {
         var pathDisplayTarget = display.ToPathDisplayTarget();

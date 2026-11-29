@@ -175,32 +175,38 @@ public class GodModeController : IGodModeController
 
         var activePresetId = state.ActivePresetId;
         var presets = new Dictionary<Guid, GodModeSettings.GodModeSettingsStore.Preset>();
+        var stored = settings.Store.Presets;
 
         foreach (var (id, preset) in state.Presets)
         {
+            // A state is built by reading the firmware. A value that read couldn't give back (the fan table read
+            // failing after a wake, a range the firmware didn't report) comes back empty; saving it as empty erased
+            // the saved fan curve or limit of every preset. What couldn't be read keeps its saved value.
+            var old = stored.GetValueOrDefault(id);
+
             presets.Add(id, new()
             {
                 Name = preset.Name,
-                CPULongTermPowerLimit = preset.CPULongTermPowerLimit,
-                CPUShortTermPowerLimit = preset.CPUShortTermPowerLimit,
-                CPUPeakPowerLimit = preset.CPUPeakPowerLimit,
-                CPUCrossLoadingPowerLimit = preset.CPUCrossLoadingPowerLimit,
-                CPUPL2Tau = preset.CPUPL2Tau,
-                APUsPPTPowerLimit = preset.APUsPPTPowerLimit,
-                CPUTemperatureLimit = preset.CPUTemperatureLimit,
-                GPUPowerBoost = preset.GPUPowerBoost,
-                GPUConfigurableTGP = preset.GPUConfigurableTGP,
-                GPUTemperatureLimit = preset.GPUTemperatureLimit,
-                GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline = preset.GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline,
-                GPUTotalProcessingPowerTargetOnAcOffsetFromBaselineNVAPI = preset.GPUTotalProcessingPowerTargetOnAcOffsetFromBaselineNVAPI,
-                GPUToCPUDynamicBoost = preset.GPUToCPUDynamicBoost,
-                FanTable = preset.FanTableInfo?.Table,
-                FanFullSpeed = preset.FanFullSpeed,
+                CPULongTermPowerLimit = preset.CPULongTermPowerLimit ?? old?.CPULongTermPowerLimit,
+                CPUShortTermPowerLimit = preset.CPUShortTermPowerLimit ?? old?.CPUShortTermPowerLimit,
+                CPUPeakPowerLimit = preset.CPUPeakPowerLimit ?? old?.CPUPeakPowerLimit,
+                CPUCrossLoadingPowerLimit = preset.CPUCrossLoadingPowerLimit ?? old?.CPUCrossLoadingPowerLimit,
+                CPUPL2Tau = preset.CPUPL2Tau ?? old?.CPUPL2Tau,
+                APUsPPTPowerLimit = preset.APUsPPTPowerLimit ?? old?.APUsPPTPowerLimit,
+                CPUTemperatureLimit = preset.CPUTemperatureLimit ?? old?.CPUTemperatureLimit,
+                GPUPowerBoost = preset.GPUPowerBoost ?? old?.GPUPowerBoost,
+                GPUConfigurableTGP = preset.GPUConfigurableTGP ?? old?.GPUConfigurableTGP,
+                GPUTemperatureLimit = preset.GPUTemperatureLimit ?? old?.GPUTemperatureLimit,
+                GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline = preset.GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline ?? old?.GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline,
+                GPUTotalProcessingPowerTargetOnAcOffsetFromBaselineNVAPI = preset.GPUTotalProcessingPowerTargetOnAcOffsetFromBaselineNVAPI ?? old?.GPUTotalProcessingPowerTargetOnAcOffsetFromBaselineNVAPI,
+                GPUToCPUDynamicBoost = preset.GPUToCPUDynamicBoost ?? old?.GPUToCPUDynamicBoost,
+                FanTable = preset.FanTableInfo?.Table ?? old?.FanTable,
+                FanFullSpeed = preset.FanFullSpeed ?? old?.FanFullSpeed,
                 MinValueOffset = preset.MinValueOffset,
                 MaxValueOffset = preset.MaxValueOffset,
-                PrecisionBoostOverdriveScaler = preset.PrecisionBoostOverdriveScaler,
-                PrecisionBoostOverdriveBoostFrequency = preset.PrecisionBoostOverdriveBoostFrequency,
-                AllCoreCurveOptimizer = preset.AllCoreCurveOptimizer,
+                PrecisionBoostOverdriveScaler = preset.PrecisionBoostOverdriveScaler ?? old?.PrecisionBoostOverdriveScaler,
+                PrecisionBoostOverdriveBoostFrequency = preset.PrecisionBoostOverdriveBoostFrequency ?? old?.PrecisionBoostOverdriveBoostFrequency,
+                AllCoreCurveOptimizer = preset.AllCoreCurveOptimizer ?? old?.AllCoreCurveOptimizer,
                 EnableAllCoreCurveOptimizer = preset.EnableAllCoreCurveOptimizer,
                 EnableOverclocking = preset.EnableOverclocking,
                 Overrides = new Dictionary<PowerOverrideKey, string>(preset.Overrides ?? []),
@@ -806,12 +812,18 @@ public class GodModeController : IGodModeController
     {
         if (!isAmdDevice)
             return (null, null, null);
-        return (
-            new StepperValue(1, 1, 10, 1, [], 1),
-            new StepperValue(0, 0, 200, 1, [], 0),
-            new StepperValue(0, 0, 20, 1, [], 0)
-        );
+        return AmdOcRanges();
     }
+
+    /// <summary>
+    /// The ranges the God Mode window offers for the AMD values: the same fixed ranges every apply holds them to, so
+    /// a value picked in the window is the value sent (the window used to offer a scaler up to 10, sent as 7).
+    /// </summary>
+    internal static (StepperValue PboScaler, StepperValue PboBoost, StepperValue CurveOptimizer) AmdOcRanges() => (
+        new StepperValue(1, 1, AMD_PBO_SCALER_MAX, 1, [], 1),
+        new StepperValue(0, 0, AMD_PBO_BOOST_MAX, 1, [], 0),
+        new StepperValue(0, 0, AMD_CURVE_OPTIMIZER_MAX, 1, [], 0)
+    );
 
     #endregion
 
@@ -886,8 +898,12 @@ public class GodModeController : IGodModeController
 
     public Task<GodModePreset?> GetRangeCheckedActivePresetAsync() => GetRangeCheckedPresetAsync(settings.Store.ActivePresetId);
 
-    /// <summary>Makes the next apply read the firmware's ranges again.</summary>
-    public void ForgetFirmwareRanges() => _firmwareRanges.Clear();
+    /// <summary>Makes the next apply read the firmware's ranges, and each mode's own values, again.</summary>
+    public void ForgetFirmwareRanges()
+    {
+        _firmwareRanges.Clear();
+        _modeDefaults.Clear();
+    }
 
     /// <summary>
     /// The range-checked value, but only for a setting the preset actually saves. A setting it leaves empty is not
@@ -945,7 +961,29 @@ public class GodModeController : IGodModeController
 
     #region Get Defaults in Other Power Modes
 
+    /// <summary>
+    /// The firmware's own values for each built-in power mode. Read once and shared (opening Custom mode used to read
+    /// them twice at the same moment, and every apply read them again); forgotten with the ranges on resume from sleep
+    /// (<see cref="ForgetFirmwareRanges"/>). A read that fails is not kept: the caller gets an empty list and the next
+    /// call reads again.
+    /// </summary>
+    private readonly ReadOnceCache<Dictionary<PowerModeState, GodModeDefaults>> _modeDefaults = new();
+
     public async Task<Dictionary<PowerModeState, GodModeDefaults>> GetDefaultsInOtherPowerModesAsync()
+    {
+        try
+        {
+            var defaults = await _modeDefaults.GetAsync(ReadDefaultsInOtherPowerModesAsync).ConfigureAwait(false);
+            return new Dictionary<PowerModeState, GodModeDefaults>(defaults);
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Failed to get defaults.", ex);
+            return [];
+        }
+    }
+
+    private async Task<Dictionary<PowerModeState, GodModeDefaults>> ReadDefaultsInOtherPowerModesAsync()
     {
         var config = await GetConfigAsync().ConfigureAwait(false);
         var mi = await GetMachineInformationAsync().ConfigureAwait(false);
@@ -1068,94 +1106,80 @@ public class GodModeController : IGodModeController
         }
     }
 
+    /// <summary>Throws when the firmware can't be read, so a failed read is never kept (see <see cref="_modeDefaults"/>).</summary>
     private async Task<Dictionary<PowerModeState, GodModeDefaults>> GetDefaultsLegacyAsync()
     {
-        try
-        {
-            Log.Instance.Trace($"Getting defaults in other power modes...");
-            var defaultFanTable = await GetDefaultFanTableAsync().ConfigureAwait(false);
-            var result = await WMI.LenovoDefaultValueInDifferentModeData.ReadAsync().ConfigureAwait(false);
+        Log.Instance.Trace($"Getting defaults in other power modes...");
+        var defaultFanTable = await GetDefaultFanTableAsync().ConfigureAwait(false);
+        var result = await WMI.LenovoDefaultValueInDifferentModeData.ReadAsync().ConfigureAwait(false);
 
-            return result.Select(d =>
-                {
-                    var powerMode = (PowerModeState)(d.Mode - 1);
-                    var defaults = new GodModeDefaults
-                    {
-                        CPULongTermPowerLimit = d.CPULongTermPowerLimit,
-                        CPUShortTermPowerLimit = d.CPUShortTermPowerLimit,
-                        CPUPeakPowerLimit = d.CPUPeakPowerLimit,
-                        CPUCrossLoadingPowerLimit = d.CPUCrossLoadingPowerLimit,
-                        APUsPPTPowerLimit = d.APUsPPTPowerLimit,
-                        CPUTemperatureLimit = d.CPUTemperatureLimit,
-                        GPUPowerBoost = d.GPUPowerBoost,
-                        GPUConfigurableTGP = d.GPUConfigurableTGP,
-                        GPUTemperatureLimit = d.GPUTemperatureLimit,
-                        FanTable = defaultFanTable,
-                        FanFullSpeed = false
-                    };
-                    return (powerMode, defaults);
-                })
-                .Where(d => d.powerMode is PowerModeState.Quiet or PowerModeState.Balance or PowerModeState.Performance)
-                .DistinctBy(d => d.powerMode)
-                .ToDictionary(d => d.powerMode, d => d.defaults);
-        }
-        catch (Exception ex)
-        {
-            Log.Instance.Trace($"Failed to get defaults.", ex);
-            return [];
-        }
-    }
-
-    private async Task<Dictionary<PowerModeState, GodModeDefaults>> GetDefaultsLegionAsync(MachineInformation mi)
-    {
-        try
-        {
-            Log.Instance.Trace($"Getting defaults in other power modes...");
-            var result = new Dictionary<PowerModeState, GodModeDefaults>();
-            var allCapabilityData = await firmware.ReadCapabilityDataAsync().ConfigureAwait(false);
-            allCapabilityData = allCapabilityData.ToArray();
-
-            var powerModes = new List<PowerModeState> { PowerModeState.Quiet, PowerModeState.Balance, PowerModeState.Performance };
-            if (mi.Properties.SupportsExtremeMode)
+        return result.Select(d =>
             {
-                powerModes.Add(PowerModeState.Extreme);
-            }
-
-            foreach (var powerMode in powerModes)
-            {
+                var powerMode = (PowerModeState)(d.Mode - 1);
                 var defaults = new GodModeDefaults
                 {
-                    CPULongTermPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPULongTermPowerLimit, powerMode),
-                    CPUShortTermPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUShortTermPowerLimit, powerMode),
-                    CPUPeakPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUPeakPowerLimit, powerMode),
-                    CPUCrossLoadingPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUCrossLoadingPowerLimit, powerMode),
-                    CPUPL2Tau = GetDefVal(allCapabilityData, CapabilityID.CPUPL2Tau, powerMode),
-                    APUsPPTPowerLimit = GetDefVal(allCapabilityData, CapabilityID.APUsPPTPowerLimit, powerMode),
-                    CPUTemperatureLimit = GetDefVal(allCapabilityData, CapabilityID.CPUTemperatureLimit, powerMode),
-                    GPUPowerBoost = GetDefVal(allCapabilityData, CapabilityID.GPUPowerBoost, powerMode),
-                    GPUConfigurableTGP = GetDefVal(allCapabilityData, CapabilityID.GPUConfigurableTGP, powerMode),
-                    GPUTemperatureLimit = GetDefVal(allCapabilityData, CapabilityID.GPUTemperatureLimit, powerMode),
-                    GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline = GetDefVal(allCapabilityData, CapabilityID.GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline, powerMode),
-                    GPUToCPUDynamicBoost = GetDefVal(allCapabilityData, CapabilityID.GPUToCPUDynamicBoost, powerMode),
-                    FanTable = await GetDefaultFanTableAsync().ConfigureAwait(false),
-                    FanFullSpeed = false,
-                    PrecisionBoostOverdriveScaler = 1,
-                    PrecisionBoostOverdriveBoostFrequency = 0,
-                    AllCoreCurveOptimizer = 0,
-                    EnableAllCoreCurveOptimizer = false,
-                    EnableOverclocking = false,
+                    CPULongTermPowerLimit = d.CPULongTermPowerLimit,
+                    CPUShortTermPowerLimit = d.CPUShortTermPowerLimit,
+                    CPUPeakPowerLimit = d.CPUPeakPowerLimit,
+                    CPUCrossLoadingPowerLimit = d.CPUCrossLoadingPowerLimit,
+                    APUsPPTPowerLimit = d.APUsPPTPowerLimit,
+                    CPUTemperatureLimit = d.CPUTemperatureLimit,
+                    GPUPowerBoost = d.GPUPowerBoost,
+                    GPUConfigurableTGP = d.GPUConfigurableTGP,
+                    GPUTemperatureLimit = d.GPUTemperatureLimit,
+                    FanTable = defaultFanTable,
+                    FanFullSpeed = false
                 };
-                result[powerMode] = defaults;
-            }
+                return (powerMode, defaults);
+            })
+            .Where(d => d.powerMode is PowerModeState.Quiet or PowerModeState.Balance or PowerModeState.Performance)
+            .DistinctBy(d => d.powerMode)
+            .ToDictionary(d => d.powerMode, d => d.defaults);
+    }
 
-            Log.Instance.Trace($"Defaults in other power modes retrieved.");
-            return result;
-        }
-        catch (Exception ex)
+    /// <summary>Throws when the firmware can't be read, so a failed read is never kept (see <see cref="_modeDefaults"/>).</summary>
+    private async Task<Dictionary<PowerModeState, GodModeDefaults>> GetDefaultsLegionAsync(MachineInformation mi)
+    {
+        Log.Instance.Trace($"Getting defaults in other power modes...");
+        var result = new Dictionary<PowerModeState, GodModeDefaults>();
+        var allCapabilityData = await firmware.ReadCapabilityDataAsync().ConfigureAwait(false);
+        allCapabilityData = allCapabilityData.ToArray();
+
+        var powerModes = new List<PowerModeState> { PowerModeState.Quiet, PowerModeState.Balance, PowerModeState.Performance };
+        if (mi.Properties.SupportsExtremeMode)
         {
-            Log.Instance.Trace($"Failed to get defaults.", ex);
-            return [];
+            powerModes.Add(PowerModeState.Extreme);
         }
+
+        foreach (var powerMode in powerModes)
+        {
+            var defaults = new GodModeDefaults
+            {
+                CPULongTermPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPULongTermPowerLimit, powerMode),
+                CPUShortTermPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUShortTermPowerLimit, powerMode),
+                CPUPeakPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUPeakPowerLimit, powerMode),
+                CPUCrossLoadingPowerLimit = GetDefVal(allCapabilityData, CapabilityID.CPUCrossLoadingPowerLimit, powerMode),
+                CPUPL2Tau = GetDefVal(allCapabilityData, CapabilityID.CPUPL2Tau, powerMode),
+                APUsPPTPowerLimit = GetDefVal(allCapabilityData, CapabilityID.APUsPPTPowerLimit, powerMode),
+                CPUTemperatureLimit = GetDefVal(allCapabilityData, CapabilityID.CPUTemperatureLimit, powerMode),
+                GPUPowerBoost = GetDefVal(allCapabilityData, CapabilityID.GPUPowerBoost, powerMode),
+                GPUConfigurableTGP = GetDefVal(allCapabilityData, CapabilityID.GPUConfigurableTGP, powerMode),
+                GPUTemperatureLimit = GetDefVal(allCapabilityData, CapabilityID.GPUTemperatureLimit, powerMode),
+                GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline = GetDefVal(allCapabilityData, CapabilityID.GPUTotalProcessingPowerTargetOnAcOffsetFromBaseline, powerMode),
+                GPUToCPUDynamicBoost = GetDefVal(allCapabilityData, CapabilityID.GPUToCPUDynamicBoost, powerMode),
+                FanTable = await GetDefaultFanTableAsync().ConfigureAwait(false),
+                FanFullSpeed = false,
+                PrecisionBoostOverdriveScaler = 1,
+                PrecisionBoostOverdriveBoostFrequency = 0,
+                AllCoreCurveOptimizer = 0,
+                EnableAllCoreCurveOptimizer = false,
+                EnableOverclocking = false,
+            };
+            result[powerMode] = defaults;
+        }
+
+        Log.Instance.Trace($"Defaults in other power modes retrieved.");
+        return result;
     }
 
     #endregion
@@ -1502,9 +1526,7 @@ public class GodModeController : IGodModeController
 
             if (pboSettings.Any(s => s == null) && isAmdDevice)
             {
-                pboScaler = new StepperValue(1, 1, 10, 1, [], 1);
-                pboFreq = new StepperValue(0, 0, 200, 1, [], 0);
-                coreCurve = new StepperValue(0, 0, 20, 1, [], 0);
+                (pboScaler, pboFreq, coreCurve) = AmdOcRanges();
             }
 
             states.Add(id, new GodModePreset

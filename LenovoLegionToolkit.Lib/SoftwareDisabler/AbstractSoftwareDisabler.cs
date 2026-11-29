@@ -45,7 +45,15 @@ public abstract class AbstractSoftwareDisabler
 
     public event EventHandler<AbstractSoftwareDisablerEventArgs>? OnRefreshed;
 
-    public Task<SoftwareStatus> GetStatusAsync() => Task.Run(() =>
+    /// <summary>
+    /// Asked on every Fn key press and several times per Custom mode or GPU overclock apply: callers within 2 s share
+    /// one check. Enabling or disabling the software forgets it at once.
+    /// </summary>
+    private readonly SharedReading<SoftwareStatus> _status = new(TimeSpan.FromSeconds(2));
+
+    public Task<SoftwareStatus> GetStatusAsync() => _status.GetAsync(ReadStatusAsync);
+
+    private Task<SoftwareStatus> ReadStatusAsync() => Task.Run(() =>
     {
         bool isEnabled;
         bool isInstalled;
@@ -78,42 +86,66 @@ public abstract class AbstractSoftwareDisabler
         return status;
     });
 
+    /// <summary>
+    /// The software's own services (and drivers) are looked up by name. Every service and driver on the PC used to
+    /// be listed for this (about 760 of them, some 40 ms each time); drivers are now listed only for software that
+    /// has some, and only when its package folder exists.
+    /// </summary>
     private (bool IsEnabled, bool IsInstalled) EvaluateStatus()
     {
-        var services = AllServices().ToArray();
+        var states = CheckedServiceNames().Select(name => (Name: name, State: ReadServiceState(name))).ToArray();
+        var runningServices = states.Where(s => s.State.Running).Select(s => s.Name).ToArray();
+        var processes = RunningProcesses().ToArray();
 
+        Log.Instance.Trace($"Running services count: {runningServices.Length}. [type={GetType().Name}, services={string.Join(",", runningServices)}]");
+        Log.Instance.Trace($"Running processes count: {processes.Length}. [type={GetType().Name}, processes={string.Join(",", processes)}]");
+
+        return (runningServices.Length != 0 || processes.Length != 0, states.Any(s => s.State.Installed));
+    }
+
+    /// <summary>The software's service names, and the names of its drivers when it has any (only then are drivers listed).</summary>
+    private string[] CheckedServiceNames()
+    {
+        if (!ActiveDriverNamePrefixes().Any())
+            return [.. ServiceNames];
+
+        var devices = ServiceController.GetDevices();
         try
         {
-            var runningServices = RunningServices(services).ToArray();
-            var processes = RunningProcesses().ToArray();
-
-            Log.Instance.Trace($"Running services count: {runningServices.Length}. [type={GetType().Name}, services={string.Join(",", runningServices)}]");
-            Log.Instance.Trace($"Running processes count: {processes.Length}. [type={GetType().Name}, processes={string.Join(",", processes)}]");
-
-            return (runningServices.Length != 0 || processes.Length != 0, IsInstalled(services));
+            return [.. AllServiceNames(devices).Distinct(StringComparer.OrdinalIgnoreCase)];
         }
         finally
         {
-            DisposeServices(services);
+            DisposeServices(devices);
         }
     }
 
-    private string BuildFailureReason()
+    /// <summary>Whether a service (or driver) with this name is installed, and whether it is running (anything but stopped).</summary>
+    internal static (bool Installed, bool Running) ReadServiceState(string name)
     {
-        var services = AllServices().ToArray();
-
-        string[] runningServices;
-        string[] runningProcesses;
-
         try
         {
-            runningServices = RunningServices(services).ToArray();
-            runningProcesses = RunningProcesses().ToArray();
+            using var service = new ServiceController(name);
+            return (true, service.Status is not ServiceControllerStatus.Stopped);
         }
-        finally
+        catch (InvalidOperationException ex) when (ex.InnerException is global::System.ComponentModel.Win32Exception { NativeErrorCode: ERROR_SERVICE_DOES_NOT_EXIST })
         {
-            DisposeServices(services);
+            return (false, false);
         }
+        catch (InvalidOperationException ex)
+        {
+            // Installed, but its state couldn't be read (as when it was listed before and its state failed): not running.
+            Log.Instance.Trace($"Couldn't read service {name}.", ex);
+            return (true, false);
+        }
+    }
+
+    private const int ERROR_SERVICE_DOES_NOT_EXIST = 1060;
+
+    private string BuildFailureReason()
+    {
+        var runningServices = CheckedServiceNames().Where(name => ReadServiceState(name).Running).ToArray();
+        var runningProcesses = RunningProcesses().ToArray();
 
         var reasons = new List<string>();
 
@@ -140,7 +172,9 @@ public abstract class AbstractSoftwareDisabler
         SetDriversEnabled(true);
         SetStartupEntriesEnabled(true);
 
-        _ = await GetStatusAsync().ConfigureAwait(false);
+        // Read fresh (a shared check from before the change mustn't answer), and make the next caller read again.
+        _ = await ReadStatusAsync().ConfigureAwait(false);
+        _status.Invalidate();
 
         Log.Instance.Trace($"Enabled [type={GetType().Name}]");
     });
@@ -158,7 +192,9 @@ public abstract class AbstractSoftwareDisabler
         SetDriversEnabled(false);
         SetStartupEntriesEnabled(false);
 
-        var status = await GetStatusAsync().ConfigureAwait(false);
+        // Read fresh (a shared check from before the change mustn't answer), and make the next caller read again.
+        var status = await ReadStatusAsync().ConfigureAwait(false);
+        _status.Invalidate();
 
         if (status == SoftwareStatus.Enabled)
         {
@@ -202,11 +238,6 @@ public abstract class AbstractSoftwareDisabler
 
     private IEnumerable<string> AllServiceNames(IEnumerable<ServiceController> services) => ServiceNames.Concat(MatchingDriverNames(services));
 
-    private bool IsInstalled(IEnumerable<ServiceController> services) => AllServiceNames(services).Any(s => ServiceExists(s, services));
-
-    private IEnumerable<string> RunningServices(IEnumerable<ServiceController> services) =>
-        AllServiceNames(services).Where(s => IsServiceEnabled(s, services));
-
     protected virtual IEnumerable<string> RunningProcesses()
     {
         foreach (var process in Process.GetProcesses())
@@ -229,22 +260,6 @@ public abstract class AbstractSoftwareDisabler
                         yield return name;
                 }
             }
-        }
-    }
-
-    private static bool IsServiceEnabled(string serviceName, IEnumerable<ServiceController> services)
-    {
-        try
-        {
-            var service = services.FirstOrDefault(s => s.ServiceName == serviceName);
-            if (service is null)
-                return false;
-
-            return service.Status is not ServiceControllerStatus.Stopped;
-        }
-        catch (InvalidOperationException)
-        {
-            return false;
         }
     }
 

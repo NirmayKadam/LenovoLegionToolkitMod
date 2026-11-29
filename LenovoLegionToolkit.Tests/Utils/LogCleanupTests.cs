@@ -27,6 +27,7 @@ public sealed class LogCleanupTests : IDisposable
     {
         var log = new Log(_dir, () => _now) { IsTraceEnabled = true };
         log.Trace($"this run");                                  // this run's own log exists
+        log.Flush(TimeSpan.FromSeconds(5));                      // (written by the log's own thread)
         WriteLog("2026_11_10_10_00_00", 400);
         WriteLog("2026_11_12_10_00_00", 400);
         WriteLog("2026_11_15_10_00_00", 400);

@@ -77,10 +77,10 @@
             <custom:Badge
                 x:Name="_openLogIndicator"
                 Grid.Column="1"
-                Height="26"
+                Height="24"
                 Margin="0,0,2,0"
                 Padding="8,0,8,0"
-                VerticalAlignment="Top"
+                VerticalAlignment="Center"
                 Appearance="Caution"
                 Content="{x:Static resources:Resource.MainWindow_LogIndicator}"
                 Cursor="Hand"
@@ -93,10 +93,10 @@
             <custom:Badge
                 x:Name="_deviceInfoIndicator"
                 Grid.Column="2"
-                Height="26"
+                Height="24"
                 Margin="0,0,2,0"
                 Padding="8,0,8,0"
-                VerticalAlignment="Top"
+                VerticalAlignment="Center"
                 Appearance="Transparent"
                 Cursor="Hand"
                 Focusable="True"
@@ -109,11 +109,13 @@
                 x:Name="_themeToggle"
                 Grid.Column="3"
                 Width="32"
-                Height="26"
+                Height="24"
                 Padding="0"
-                VerticalAlignment="Top"
+                VerticalAlignment="Center"
                 Appearance="Transparent"
                 Cursor="Hand"
+                Focusable="True"
+                KeyDown="ThemeToggle_KeyDown"
                 MouseLeftButtonDown="ThemeToggle_Click">
                 <wpfui:SymbolIcon x:Name="_themeToggleIcon" Symbol="CircleHalfFill24" />
             </custom:Badge>

@@ -172,6 +172,8 @@ public class LampArrayController : IDisposable
         if (_renderCts != null) return;
         _renderCts = new CancellationTokenSource();
         var token = _renderCts.Token;
+        // The loop runs about 30 times a second: an error that persists is logged once, not 30 times a second.
+        var errors = new RepeatedErrorFilter();
         Task.Run(async () =>
         {
             while (!token.IsCancellationRequested)
@@ -180,10 +182,12 @@ public class LampArrayController : IDisposable
                 {
                     CheckAuroraSyncState();
                     UpdateEffect();
+                    errors.Reset();
                 }
                 catch (Exception ex)
                 {
-                    Log.Instance.Trace($"Render loop error: {ex.Message}");
+                    if (errors.ShouldLog(ex.Message))
+                        Log.Instance.Trace($"Render loop error (logged once while it repeats): {ex.Message}");
                 }
                 await Task.Delay(33, token);
             }

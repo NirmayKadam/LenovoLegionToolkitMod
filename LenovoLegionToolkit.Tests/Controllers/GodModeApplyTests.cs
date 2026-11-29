@@ -84,8 +84,13 @@ public sealed class GodModeApplyTests : IDisposable
 
         public Task<IEnumerable<DiscreteCapability>> ReadDiscreteDataAsync() => Task.FromResult<IEnumerable<DiscreteCapability>>([]);
 
+        /// <summary>The fan table read throws, as a WMI call failing after a wake would.</summary>
+        public bool FanTableDataReadFails { get; set; }
+
         public Task<IEnumerable<(int mode, byte fanId, byte sensorId, ushort[] fanTableData, ushort[] sensorTableData)>> ReadFanTableDataAsync() =>
-            Task.FromResult<IEnumerable<(int, byte, byte, ushort[], ushort[])>>([]);
+            FanTableDataReadFails
+                ? throw new InvalidOperationException("WMI call failed")
+                : Task.FromResult<IEnumerable<(int, byte, byte, ushort[], ushort[])>>([]);
 
         /// <summary>What each feature value reads as right now (by masked id); 0 when not set.</summary>
         public Dictionary<uint, int> FeatureValues { get; } = [];
@@ -412,8 +417,11 @@ public sealed class GodModeApplyTests : IDisposable
 
     // ---- Ranges cache ----
 
+    /// <summary>
+    /// Round 30A: each mode's own values are kept too, like the ranges (before, every apply read them again).
+    /// </summary>
     [Fact]
-    public async Task TheRangesAreReadOnce_UntilForgotten()
+    public async Task TheRangesAndModeDefaultsAreReadOnce_UntilForgotten()
     {
         var laptop = LegionLaptop();
         var controller = Controller(laptop, new Preset { Name = "Test", CPULongTermPowerLimit = Saved(60) });
@@ -421,13 +429,110 @@ public sealed class GodModeApplyTests : IDisposable
         await controller.ApplyStateAsync();
         var afterFirst = laptop.CapabilityReads;    // the mode defaults and the ranges
         await controller.ApplyStateAsync();
-        var afterSecond = laptop.CapabilityReads;   // the mode defaults only
-        controller.ForgetFirmwareRanges();
+        var afterSecond = laptop.CapabilityReads;   // nothing new
+        controller.ForgetFirmwareRanges();          // as on resume from sleep
         await controller.ApplyStateAsync();
 
         Assert.Equal(2, afterFirst);
-        Assert.Equal(afterFirst + 1, afterSecond);
+        Assert.Equal(afterFirst, afterSecond);
         Assert.Equal(afterSecond + 2, laptop.CapabilityReads);
+    }
+
+    [Fact]
+    public async Task ModeDefaults_AskedForTwice_AreReadOnce_AndEachCallerGetsItsOwnCopy()
+    {
+        var laptop = LegionLaptop();
+        var controller = Controller(laptop, new Preset { Name = "Test" });
+
+        var both = await Task.WhenAll(controller.GetDefaultsInOtherPowerModesAsync(), controller.GetDefaultsInOtherPowerModesAsync());
+        both[0].Remove(PowerModeState.Performance);
+        var third = await controller.GetDefaultsInOtherPowerModesAsync();
+
+        Assert.Equal(1, laptop.CapabilityReads);
+        Assert.Equal((int?)55, both[1][PowerModeState.Performance].CPULongTermPowerLimit);
+        Assert.Equal((int?)55, third[PowerModeState.Performance].CPULongTermPowerLimit);
+    }
+
+    [Fact]
+    public async Task ModeDefaults_AFailedRead_IsNotKept()
+    {
+        var laptop = LegionLaptop();
+        laptop.CapabilityReadFailsOn = 1;
+        var controller = Controller(laptop, new Preset { Name = "Test" });
+
+        var first = await controller.GetDefaultsInOtherPowerModesAsync();
+        var second = await controller.GetDefaultsInOtherPowerModesAsync();
+
+        Assert.Empty(first);
+        Assert.Equal((int?)55, second[PowerModeState.Performance].CPULongTermPowerLimit);
+    }
+
+    // ---- Saving never erases what couldn't be read (Round 30E) ----
+
+    private static readonly ushort[] UserCurve = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10];
+
+    [Fact]
+    public async Task SavingWhileTheFanTableCantBeRead_KeepsTheSavedFanCurve()
+    {
+        var laptop = LegionLaptop();
+        var controller = Controller(laptop, new Preset { Name = "Test", FanTable = new FanTable(UserCurve), CPULongTermPowerLimit = Saved(60) });
+        laptop.FanTableDataReadFails = true;
+
+        var state = await controller.GetStateAsync();
+        Assert.Null(state.Presets[_presetId].FanTableInfo);   // the read failed: the state carries no fan table
+        await controller.SetStateAsync(state);                // as the Custom mode window's Save or the fan max speed step does
+
+        var stored = new GodModeSettings(_dir).Store.Presets[_presetId];
+        Assert.Equal(UserCurve, stored.FanTable!.Value.GetTable());
+    }
+
+    [Fact]
+    public async Task SavingWhileALimitsRangeIsMissing_KeepsTheSavedLimit()
+    {
+        var laptop = LegionLaptop();
+        laptop.Capabilities.RemoveAll(c => c.Id == CapabilityID.CPULongTermPowerLimit);   // the firmware doesn't report this range now
+        var controller = Controller(laptop, new Preset { Name = "Test", CPULongTermPowerLimit = Saved(60), CPUShortTermPowerLimit = Saved(90) });
+
+        var state = await controller.GetStateAsync();
+        Assert.Null(state.Presets[_presetId].CPULongTermPowerLimit);
+        await controller.SetStateAsync(state);
+
+        var stored = new GodModeSettings(_dir).Store.Presets[_presetId];
+        Assert.Equal(60, stored.CPULongTermPowerLimit!.Value.Value);
+        Assert.Equal(90, stored.CPUShortTermPowerLimit!.Value.Value);
+    }
+
+    [Fact]
+    public async Task AValueThatWasRead_IsSavedAsChanged()
+    {
+        var laptop = LegionLaptop();
+        var controller = Controller(laptop, new Preset { Name = "Test", CPULongTermPowerLimit = Saved(60) });
+
+        var state = await controller.GetStateAsync();
+        var preset = state.Presets[_presetId];
+        var changed = preset with { CPULongTermPowerLimit = preset.CPULongTermPowerLimit!.Value.WithValue(70) };
+        await controller.SetStateAsync(new GodModeState
+        {
+            ActivePresetId = _presetId,
+            Presets = new Dictionary<Guid, GodModePreset> { [_presetId] = changed }.AsReadOnly(),
+        });
+
+        Assert.Equal(70, new GodModeSettings(_dir).Store.Presets[_presetId].CPULongTermPowerLimit!.Value.Value);
+    }
+
+    /// <summary>Round 30A: the window offered a scaler up to 10 while every apply sent at most 7.</summary>
+    [Fact]
+    public async Task AmdValues_TheWindowOffersTheRangesThatAreSent()
+    {
+        var laptop = LegionLaptop();
+        laptop.Machine = Laptop(GodModePlatform.Legion, amd: true);
+
+        var state = await Controller(laptop, new Preset { Name = "Test" }).GetStateAsync();
+        var preset = state.Presets.Values.Single();
+
+        Assert.Equal(7, preset.PrecisionBoostOverdriveScaler!.Value.Max);
+        Assert.Equal(200, preset.PrecisionBoostOverdriveBoostFrequency!.Value.Max);
+        Assert.Equal(20, preset.AllCoreCurveOptimizer!.Value.Max);
     }
 
     // ---- Current values (the Dashboard's "now" column) ----

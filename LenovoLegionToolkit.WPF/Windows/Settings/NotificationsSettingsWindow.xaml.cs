@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Extensions;
+using LenovoLegionToolkit.Lib.Listeners;
 using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.WPF.Extensions;
 using LenovoLegionToolkit.WPF.Resources;
@@ -90,7 +91,12 @@ public partial class NotificationsSettingsWindow
         _settings.SynchronizeStore();
 
         RefreshCards();
+        RefreshKeyboardHook();
     }
+
+    /// <summary>The Caps Lock / Num Lock pop-ups need a keyboard hook; it is only installed while one of them is on.</summary>
+    private static void RefreshKeyboardHook() =>
+        IoCContainer.Resolve<NativeWindowsMessageListener>().RefreshKeyboardHookAsync().Forget("Updating the keyboard hook after a notification setting changed");
 
     private void NotificationAlwaysOnTopToggle_Click(object sender, RoutedEventArgs e)
     {
@@ -139,6 +145,7 @@ public partial class NotificationsSettingsWindow
 
         _settings.Store.Notifications.CapsLock = state.Value;
         _settings.SynchronizeStore();
+        RefreshKeyboardHook();
     }
 
     private void NumLockToggle_Click(object sender, RoutedEventArgs e)
@@ -149,6 +156,7 @@ public partial class NotificationsSettingsWindow
 
         _settings.Store.Notifications.NumLock = state.Value;
         _settings.SynchronizeStore();
+        RefreshKeyboardHook();
     }
 
     private void FnLockToggle_Click(object sender, RoutedEventArgs e)

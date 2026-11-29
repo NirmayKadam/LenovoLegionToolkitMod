@@ -63,6 +63,7 @@ public class RefreshRateControl : AbstractRefreshingControl
         Content = _cardExpander;
 
         this.WhileLoaded(() => _listener.Changed += Listener_Changed, () => _listener.Changed -= Listener_Changed);
+        this.WhileLoaded(SubscribeToRefreshRateChanges, () => MessagingCenter.Unsubscribe<FeatureStateMessage<RefreshRate>>(this));
     }
 
     protected override async Task OnRefreshAsync()
@@ -94,10 +95,16 @@ public class RefreshRateControl : AbstractRefreshingControl
         _toggle.Visibility = rates.Length < 2 ? Visibility.Hidden : Visibility.Visible;
 
         Visibility = rates.Length < 2 ? Visibility.Collapsed : Visibility.Visible;
+
+        // No rates at all: the screen isn't ready yet (just after start-up), not a screen with one rate.
+        if (rates.Length == 0)
+            RetryWhenReady();
     }
 
-    protected override void OnFinishedLoading()
-    {
+    // Subscribed in the constructor, while the card is shown (it used to subscribe again on every load and never stop).
+    protected override void OnFinishedLoading() { }
+
+    private void SubscribeToRefreshRateChanges() =>
         MessagingCenter.Subscribe<FeatureStateMessage<RefreshRate>>(this, () => Dispatcher.Post(async () =>
         {
             if (!IsVisible)
@@ -107,7 +114,6 @@ public class RefreshRateControl : AbstractRefreshingControl
 
             await RefreshAsync();
         }));
-    }
 
     private async void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

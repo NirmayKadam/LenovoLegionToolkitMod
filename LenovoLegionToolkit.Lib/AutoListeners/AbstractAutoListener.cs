@@ -121,5 +121,26 @@ public abstract class AbstractAutoListener<TEventArgs> : IAutoListener<TEventArg
 
     protected abstract Task StopAsync();
 
-    protected void RaiseChanged(TEventArgs value) => Changed?.Invoke(this, value);
+    /// <summary>
+    /// Tells every listener, one by one. One that fails is logged and doesn't stop the others; and nothing escapes to
+    /// the caller, which is usually a Windows event thread or the middle of a start or stop (game detection raised its
+    /// "game running" change from there).
+    /// </summary>
+    protected void RaiseChanged(TEventArgs value)
+    {
+        if (Changed is not { } changed)
+            return;
+
+        foreach (var handler in changed.GetInvocationList())
+        {
+            try
+            {
+                ((EventHandler<TEventArgs>)handler)(this, value);
+            }
+            catch (Exception ex)
+            {
+                Log.Instance.Trace($"A listener failed. [type={GetType().Name}]", ex);
+            }
+        }
+    }
 }

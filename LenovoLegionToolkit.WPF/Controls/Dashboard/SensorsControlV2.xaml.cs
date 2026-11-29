@@ -35,6 +35,15 @@ public partial class SensorsControlV2
     private readonly DashboardSettings _dashboardSettings = IoCContainer.Resolve<DashboardSettings>();
     private readonly Lock _updateLock = new();
     private bool _hasSystemFans;
+
+    /// <summary>The motherboard temperature has given a real reading at least once (the LOQ 15IRH8's firmware never does).</summary>
+    private bool _motherboardEverRead;
+
+    /// <summary>The GPU name last read, kept for while the dGPU sleeps (the hardware monitor doesn't list it then).</summary>
+    private string? _lastGpuName;
+
+    /// <summary>The discrete GPU's name as Windows lists it, read once, for before the dGPU's first wake.</summary>
+    private Task<string?>? _windowsGpuNameTask;
     private IDisposable? _sensorSubscription;
     private CancellationTokenSource? _sensorStartCts;
     private bool _subscribedToMessages;
@@ -249,8 +258,21 @@ public partial class SensorsControlV2
     private static bool IsSensorItemAvailable(SensorItem item)
         => item is not (SensorItem.BatteryState or SensorItem.BatteryLevel) || Battery.IsBatteryPresent;
 
-    private bool HasSensorData(SensorItem item)
-        => item is not SensorItem.SystemFans || _hasSystemFans;
+    /// <summary>
+    /// Whether this laptop has the reading at all. Rows used to show "-" for good on readings it doesn't have: a second
+    /// disk on a laptop with one, a motherboard temperature the firmware never fills in.
+    /// </summary>
+    private bool HasSensorData(SensorItem item) => item switch
+    {
+        SensorItem.SystemFans => _hasSystemFans,
+        SensorItem.Disk1Temperature => IsDiskRowShown(1, _sensorsGroupControllers.DiskCount),
+        SensorItem.Disk2Temperature => IsDiskRowShown(2, _sensorsGroupControllers.DiskCount),
+        SensorItem.MotherboardTemperature => _motherboardEverRead,
+        _ => true,
+    };
+
+    /// <summary>Disk <paramref name="diskNumber"/>'s row is shown unless fewer disks were found. Nothing found yet (0): shown, as before.</summary>
+    internal static bool IsDiskRowShown(int diskNumber, int disksFound) => disksFound == 0 || diskNumber <= disksFound;
 
     private bool IsSensorItemVisible(SensorItem item)
         => _activeSensorItems.Contains(item) && HasSensorData(item);
@@ -491,6 +513,8 @@ public partial class SensorsControlV2
         HardwareSensorSnapshot snapshot,
         BatteryInformation? batteryInfo)
     {
+        _motherboardEverRead |= data.MotherboardTemperature > 0;
+
         var cpuUsage = snapshot[SensorItem.CpuUtilization];
         var cpuTemp = snapshot[SensorItem.CpuTemperature];
         var cpuClock = _sensorsGroupControllers.GetCpuFrequency(snapshot);
@@ -521,7 +545,14 @@ public partial class SensorsControlV2
 
             // Never wait here (this is the UI thread, every refresh): a name not read yet shows as unknown until it is.
             _cpuCardName.Text = NameOrUnknown(_cpuNameTask);
-            _gpuCardName.Text = string.IsNullOrWhiteSpace(snapshot.GpuName) ? Resource.Unknown : snapshot.GpuName;
+            // The hardware monitor doesn't list a sleeping dGPU: the last name read, or Windows' name, instead of "Unknown".
+            _windowsGpuNameTask ??= GpuNames.ReadDiscreteFromWindowsAsync();
+            var gpuName = GpuNames.Choose(snapshot.GpuName, _lastGpuName,
+                _windowsGpuNameTask is { IsCompletedSuccessfully: true } windowsName ? windowsName.Result : null,
+                _hardwareSensorSettings.Store.SelectedGpuIsIgpu);
+            if (!string.IsNullOrWhiteSpace(snapshot.GpuName))
+                _lastGpuName = snapshot.GpuName;
+            _gpuCardName.Text = string.IsNullOrWhiteSpace(gpuName) ? Resource.Unknown : gpuName;
 
             // --- CPU ---
             if (_activeSensorItems.Contains(SensorItem.CpuUtilization)) UpdateValue(_cpuUtilizationBar, _cpuUtilizationLabel, 100, cpuUsage, $"{cpuUsage:0}{Resource.Percent}");

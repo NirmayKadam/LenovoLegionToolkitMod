@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -347,7 +348,11 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
             if (process.Id == Environment.ProcessId || _games.Contains(process.Id) || IsBlacklisted(process.Name))
                 continue;
 
-            Track(process.Id, process.Name, "Discrete GPU", ProcessImagePath.Get(process.Id), message);
+            var path = ProcessImagePath.Get(process.Id);
+            if (IsWindowsProgramNotIncluded(process.Name, path))
+                continue;
+
+            Track(process.Id, process.Name, "Discrete GPU", path, message);
         }
     }
 
@@ -461,7 +466,7 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
                 return;
 
             var processPath = ProcessImagePath.Get(processId);
-            if (IsBlacklisted(name))
+            if (IsBlacklisted(name) || IsWindowsProgramNotIncluded(name, processPath))
             {
                 Log.Instance.Trace($"Ignoring blacklisted process: {name} [Source: Windows Game Mode] [pid={processId}, path={processPath ?? "Unknown"}].");
                 return;
@@ -487,6 +492,24 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
     }
 
     /// <summary>
+    /// A program in the Windows folder (unless the user included it): the discrete-GPU source counted ShellHost,
+    /// taskhostw, svchost, the UAC prompt, the Settings app and more as games, because anything that draws on the
+    /// NVIDIA GPU shows up there. Games are never installed in the Windows folder.
+    /// </summary>
+    private bool IsWindowsProgramNotIncluded(string processName, string? path) =>
+        IsWindowsProgramNotIncluded(processName, path, _settings.Store.IncludedProcesses);
+
+    internal static bool IsWindowsProgramNotIncluded(string processName, string? path, IEnumerable<string> included) =>
+        IsInWindowsFolder(path) && !included.Contains(processName, StringComparer.OrdinalIgnoreCase);
+
+    private static readonly string WindowsFolder =
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+    /// <summary>Whether <paramref name="path"/> is inside the Windows folder (C:\Windows\…). False when the path is unknown.</summary>
+    internal static bool IsInWindowsFolder(string? path) =>
+        !string.IsNullOrEmpty(path) && path.StartsWith(WindowsFolder, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Programs that are never games, whatever finds them (most often the discrete-GPU source, which sees every app that
     /// draws on the NVIDIA GPU): Windows' shell, Indra, monitoring tools, launchers and their helpers, overlays,
     /// browser engines and anti-cheat services. The Included and Excluded settings are checked before this.
@@ -502,16 +525,21 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
         "HWiNFO64", "HWiNFO32", "nvidia-smi", "nvngx_update", "NVIDIA App", "NVIDIA Overlay", "nvcontainer",
         // Game Bar and the Xbox app
         "GameBar", "XboxGameBarWidgets", "XboxPcApp", "GameBarFTServer",
-        // Browser engines
-        "msedge", "msedgewebview2", "cefsharp.browsersubprocess",
+        // Browsers and browser engines (Firefox from the Microsoft Store was counted as a game on 29 Nov)
+        "msedge", "msedgewebview2", "cefsharp.browsersubprocess", "firefox", "chrome", "brave", "opera", "vivaldi",
         // Launchers and their helpers
         "steam", "steamwebhelper", "EpicWebHelper", "GalaxyCommunicationService", "GalaxyClientHelper", "EABackgroundService",
         "Link2EA", "UbisoftConnect", "UbisoftGameLauncher", "Battle.net Helper", "Agent",
+        "EpicGamesLauncher", "EOSOverlayRenderer-Win64-Shipping", "gldriverquery", "gldriverquery64",
+        "vulkandriverquery", "vulkandriverquery64",
         // Crash reporters
         "RiotClientCrashHandler", "CrashReportClient", "UnityCrashHandler64", "UnityCrashHandler32", "UE4-CrashTracker", "crs-handler",
+        "CrashReporter",
+        // Developer tools (the .NET test host draws on the GPU while tests run)
+        "testhost",
         // Anti-cheat services
         "GameGuard", "GameGuard.des", "GameMon", "GameMon64", "EasyAntiCheat", "EasyAntiCheat_EOS", "BEService", "BEService_x64",
-        "vgc", "vgtray", "EAAntiCheat.GameService", "EAAntiCheat.GameServiceLauncher", "ACE-Base",
+        "vgc", "vgtray", "vgm", "EAAntiCheat.GameService", "EAAntiCheat.GameServiceLauncher", "ACE-Base",
     };
 
     /// <summary>Whether a process name (no ".exe") is on the built-in never-a-game list.</summary>

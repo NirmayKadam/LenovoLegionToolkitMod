@@ -16098,6 +16098,15 @@ namespace LenovoLegionToolkit.WPF.Resources {
                 return ResourceManager.GetString("UiFreeze_Notification", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The on-screen display couldn&apos;t open. A report was saved in the log folder..
+        /// </summary>
+        public static string Osd_OpenFailed_Notification {
+            get {
+                return ResourceManager.GetString("Osd_OpenFailed_Notification", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Limit the charging range to extend the battery lifespan..

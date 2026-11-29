@@ -84,6 +84,31 @@ public class SettingsMigrationTests : IDisposable
     }
 
     [Fact]
+    public void AFileWithOldNames_IsSavedOnceWithTheNewNames()
+    {
+        var path = Path.Combine(_folder, "osd_items.json");
+        File.WriteAllText(path, """{"Items":["CpuTemperature","PchFan"]}""");
+
+        _ = new OldFileSettings(_folder).Store;
+
+        var saved = File.ReadAllText(path);
+        Assert.Contains("SystemFans", saved);
+        Assert.DoesNotContain("PchFan", saved);
+    }
+
+    [Fact]
+    public void AFileWithoutOldNames_IsNotWritten()
+    {
+        var path = Path.Combine(_folder, "osd_items.json");
+        const string json = """{"Items":["CpuTemperature"]}""";
+        File.WriteAllText(path, json);
+
+        _ = new OldFileSettings(_folder).Store;
+
+        Assert.Equal(json, File.ReadAllText(path));
+    }
+
+    [Fact]
     public void WithoutTheMigration_TheOldFileWouldNotLoad()
     {
         // The reason for the migration: the same file falls back to an empty store (and is backed up).

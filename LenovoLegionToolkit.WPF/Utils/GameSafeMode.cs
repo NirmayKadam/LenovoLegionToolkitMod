@@ -67,8 +67,12 @@ public sealed class GameSafeMode
     public static bool ShouldBeActive(bool settingEnabled, bool protectedGameRunning, bool forcedByProfile = false) =>
         forcedByProfile || (settingEnabled && protectedGameRunning);
 
-    /// <summary>How often the anti-cheat services are checked while the setting is on.</summary>
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(5);
+    /// <summary>
+    /// How often the anti-cheat services are checked while the setting is on. Easy Anti-Cheat and BattlEye start their
+    /// service together with the game; at 5 s, the hooks, macros and sensor driver could still be active for up to 5 s
+    /// of the game's start. Each check is four quick service status queries.
+    /// </summary>
+    internal static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(1);
 
     /// <summary>Starts the anti-cheat check if the setting is on; otherwise nothing runs.</summary>
     public void Start() => _ = ApplyAsync();

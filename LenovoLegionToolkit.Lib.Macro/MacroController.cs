@@ -62,6 +62,7 @@ public class MacroController
 
         _settings.Store.IsEnabled = enabled;
         _settings.SynchronizeStore();
+        RefreshHook();
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -73,6 +74,34 @@ public class MacroController
 
         _settings.Store.Sequences = sequences;
         _settings.SynchronizeStore();
+        RefreshHook();
+    }
+
+    /// <summary>
+    /// Whether macros need the keyboard hook: they are switched on and at least one has something to play. The hook
+    /// sees every key press in every app (on the UI thread), and it used to be installed at every start, even on a
+    /// laptop where macros were never set up.
+    /// </summary>
+    internal static bool IsHookNeeded(bool enabled, IEnumerable<MacroSequence> sequences) =>
+        enabled && sequences.Any(s => s.Events?.Length > 0);
+
+    private bool HookWanted => IsHookNeeded(_settings.Store.IsEnabled, _settings.Store.Sequences.Values);
+
+    /// <summary>Installs or removes the hook to match the settings, on the thread that started macros.</summary>
+    private void RefreshHook()
+    {
+        if (!_started || _suspended)
+            return;
+
+        OnHookThread(UpdateHook);
+    }
+
+    private void UpdateHook()
+    {
+        if (HookWanted)
+            InstallHook();
+        else
+            RemoveHook();
     }
 
     private bool _started;
@@ -97,8 +126,11 @@ public class MacroController
         if (_suspended)
             return;
 
-        InstallHook();
+        UpdateHook();
     }
+
+    /// <summary>Whether the keyboard hook is installed right now.</summary>
+    internal bool IsHookInstalled => _kbHook != default;
 
     /// <summary>For tests: told which thread installed the keyboard hook.</summary>
     internal Action<int>? HookInstalledOnThread { get; set; }
@@ -158,7 +190,7 @@ public class MacroController
         _player.IsSuspended = false;
 
         if (_started)
-            OnHookThread(InstallHook);
+            OnHookThread(UpdateHook);
 
         StateChanged?.Invoke(this, EventArgs.Empty);
     }

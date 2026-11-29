@@ -57,7 +57,10 @@ public class UpdateChecker
                 return null;
             }
 
-            var shouldCheck = DateTime.UtcNow - _lastUpdate > _minimumTimeSpanForRefresh;
+            // "Never" means never on its own: only a check the user asks for (forceCheck) contacts GitHub. Its zero
+            // interval below used to read as "always", so the callers had to remember to check "Never" themselves.
+            var never = _updateSettings.Store.UpdateCheckFrequency == UpdateCheckFrequency.Never;
+            var shouldCheck = !never && DateTime.UtcNow - _lastUpdate > _minimumTimeSpanForRefresh;
             if (!forceCheck && !shouldCheck)
                 return _updates.Length != 0 ? _updates.First().Version : null;
 

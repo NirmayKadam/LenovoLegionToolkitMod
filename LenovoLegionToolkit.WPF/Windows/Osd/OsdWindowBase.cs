@@ -86,32 +86,68 @@ public abstract class OsdWindowBase : Window
 
     #region Initialization
 
+    /// <summary>
+    /// Sets the window up. A failure (Round 30G: a NullReferenceException from here once kept the OSD from opening,
+    /// and the report couldn't say where) is logged with the step it happened in, everything already hooked up is
+    /// removed again, and the error goes to the caller.
+    /// </summary>
     protected void InitOsd()
     {
-        _activeItems = new HashSet<OsdItem>(_OsdSettings.Store.Items);
-        ShowInTaskbar = false;
+        var step = "items";
+        try
+        {
+            _activeItems = new HashSet<OsdItem>(_OsdSettings.Store.Items ?? []);
+            ShowInTaskbar = false;
 
-        IsVisibleChanged += OnVisibilityChanged;
-        SourceInitialized += OnSourceInitialized;
-        Closed += OnWindowClosed;
-        Loaded += OnLoaded;
-        MouseLeftButtonDown += OnMouseLeftButtonDown;
-        SizeChanged += OnSizeChanged;
-        DpiChanged += OnDpiChanged;
+            step = "window events";
+            IsVisibleChanged += OnVisibilityChanged;
+            SourceInitialized += OnSourceInitialized;
+            Closed += OnWindowClosed;
+            Loaded += OnLoaded;
+            MouseLeftButtonDown += OnMouseLeftButtonDown;
+            SizeChanged += OnSizeChanged;
+            DpiChanged += OnDpiChanged;
 
-        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
-        _sessionListener.Changed += OnSessionLockStateChanged;
+            step = "display and session events";
+            SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+            _sessionListener.Changed += OnSessionLockStateChanged;
 
-        InitializeComponentSpecifics();
-        SubscribeEvents();
-        _fpsController.FpsDataUpdated += OnFpsDataUpdated;
-        _gameSafeMode.ActiveChanged += OnGameSafeModeChanged;
+            step = "sensors";
+            InitializeComponentSpecifics();
 
-        if (FrameTimeGraphElement is { } graph)
-            graph.History = _fpsController.FrameTimes;
+            step = "messages";
+            SubscribeEvents();
 
-        ApplyAppearanceSettings();
-        UpdateMeasurementControlsVisibility();
+            step = "FPS and game-safe events";
+            _fpsController.FpsDataUpdated += OnFpsDataUpdated;
+            _gameSafeMode.ActiveChanged += OnGameSafeModeChanged;
+
+            step = "frame-time graph";
+            if (FrameTimeGraphElement is { } graph)
+                graph.History = _fpsController.FrameTimes;
+
+            step = "appearance";
+            ApplyAppearanceSettings();
+
+            step = "visible items";
+            UpdateMeasurementControlsVisibility();
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"OSD set-up failed. [step={step}, window={GetType().Name}]", ex);
+            UnhookServices();
+            throw new InvalidOperationException($"The OSD couldn't be set up (step: {step}).", ex);
+        }
+    }
+
+    /// <summary>Removes what the window hooked up on the app's services and Windows. Safe to call more than once.</summary>
+    private void UnhookServices()
+    {
+        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        _sessionListener.Changed -= OnSessionLockStateChanged;
+        _gameSafeMode.ActiveChanged -= OnGameSafeModeChanged;
+        _fpsController.FpsDataUpdated -= OnFpsDataUpdated;
+        MessagingCenter.Unsubscribe(this);
     }
 
     private async void InitializeComponentSpecifics()
@@ -388,6 +424,9 @@ public abstract class OsdWindowBase : Window
 
     private async void OnVisibilityChanged(object? sender, DependencyPropertyChangedEventArgs e)
     {
+        // The OSD on screen counts as Indra being shown: no power saving that would make it lag in a game.
+        EfficiencyMode.Update();
+
         try
         {
             if (IsVisible)
@@ -433,21 +472,16 @@ public abstract class OsdWindowBase : Window
     {
         _OsdSettings.SynchronizeStore();
 
-        SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
-        _sessionListener.Changed -= OnSessionLockStateChanged;
-        _gameSafeMode.ActiveChanged -= OnGameSafeModeChanged;
+        UnhookServices();
 
         _cts?.Cancel();
         _cts?.Dispose();
         _refreshLock.Dispose();
 
-        _fpsController.FpsDataUpdated -= OnFpsDataUpdated;
         // The FPS counter is shared (the next OSD window, e.g. after a style change, uses the same one), so it is
         // stopped here, not disposed.
         try { _fpsController.StopMonitoring(); }
         catch (Exception ex) { Log.Instance.Trace($"Failed to stop FPS monitoring", ex); }
-
-        MessagingCenter.Unsubscribe(this);
 
         App.Current.OsdWindow = null;
     }

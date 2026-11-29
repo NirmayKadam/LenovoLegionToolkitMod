@@ -88,6 +88,7 @@ public partial class App
     private bool _showPawnIONotify;
 
     private readonly List<Task> _deferredInitTasks = [];
+    private readonly SecondLaunch _secondLaunch = new();
 
     public new static App Current => (App)Application.Current;
     public static MainWindow? MainWindowInstance;
@@ -117,6 +118,11 @@ public partial class App
             IoCContainer.Resolve<ExtensionManager>().Load();
             var deferredInitTask = StartBackgroundServicesAsync();
             await InitializeUIAsync();
+
+            // Started again before the window existed: show it now (even after a start to the tray).
+            if (_secondLaunch.TakePending())
+                MainWindowInstance?.BringToForeground();
+
             await deferredInitTask;
 
             await Dispatcher.InvokeAsync(() =>
@@ -126,20 +132,29 @@ public partial class App
                     Log.Instance.Trace($"Lenovo Legion Toolkit Version {Assembly.GetEntryAssembly()?.GetName().Version}");
                 }
 
-                InitOsd();
-                IoCContainer.Resolve<GlobalHotkeyService>().Start();
-                IoCContainer.Resolve<GameSafeMode>().Start();
-                StartExtraKeyListeners();
-                StartFanProfiles();
-                StartGameProfiles();
-                InitAppMessages();
-                LogIdentityStatus();
-
-                if (SafeStart.IsActive)
-                    MessagingCenter.Publish(new NotificationMessage(NotificationType.SafeStart, Resource.SafeStart_Notification));
-
-                _freezeWatchdog = new UiFreezeWatchdog(Dispatcher);
-                _freezeWatchdog.Start();
+                // Each on its own, so one that fails can't stop the others. Game-safe mode first: the hooks and
+                // listeners started after it must know whether an anti-cheat game runs.
+                StartupSteps.RunAll(
+                [
+                    ("game-safe mode", () => IoCContainer.Resolve<GameSafeMode>().Start()),
+                    ("freeze watchdog", () =>
+                    {
+                        _freezeWatchdog = new UiFreezeWatchdog(Dispatcher);
+                        _freezeWatchdog.Start();
+                    }),
+                    ("OSD", InitOsd),
+                    ("global hotkeys", () => IoCContainer.Resolve<GlobalHotkeyService>().Start()),
+                    ("extra Fn keys", StartExtraKeyListeners),
+                    ("fan profiles", StartFanProfiles),
+                    ("game profiles", StartGameProfiles),
+                    ("app messages", InitAppMessages),
+                    ("identity status", LogIdentityStatus),
+                    ("safe start notice", () =>
+                    {
+                        if (SafeStart.IsActive)
+                            MessagingCenter.Publish(new NotificationMessage(NotificationType.SafeStart, Resource.SafeStart_Notification));
+                    }),
+                ]);
 
                 if (AppFlags.Instance.Debug)
                 {
@@ -847,13 +862,8 @@ public partial class App
             return;
         }
 
-        OsdWindow = settingsStore.SelectedStyleIndex switch
-        {
-            1 => new OsdBarWindow(),
-            _ => new OsdPanelWindow()
-        };
-
-        OsdWindow.Show();
+        // The same guarded way as every other time the OSD opens (a failure is reported, not left to the general handler).
+        HandleOsdCommand(ToggleState.On, notify: false, setPreference: false);
     }
 
     private bool EnsureSingleInstance()
@@ -872,16 +882,20 @@ public partial class App
         {
             while (_singleInstanceWaitHandle.WaitOne())
             {
-                // Post (not BeginInvoke with an async lambda): an error in the shutdown is logged, not left to end the app.
-                Dispatcher.Post(async () =>
+                Dispatcher.Post(() =>
                 {
-                    if (MainWindow is { } window)
+                    switch (_secondLaunch.OnStartedAgain(MainWindow is not null, Volatile.Read(ref _shutdownStarted) != 0))
                     {
-                        window.BringToForeground();
-                    }
-                    else
-                    {
-                        await ShutdownAsync();
+                        case SecondLaunch.Response.BringToFront:
+                            MainWindow?.BringToForeground();
+                            break;
+                        case SecondLaunch.Response.ShowWhenReady:
+                            // This used to shut the starting copy down (Round 30G).
+                            Log.Instance.Trace($"Started again while still starting: the window opens when ready.");
+                            break;
+                        default:
+                            Log.Instance.Trace($"Started again while closing: ignored.");
+                            break;
                     }
                 });
             }
@@ -1434,8 +1448,22 @@ public partial class App
 
         if (show)
         {
-            EnsureCorrectOsdStyle(shouldBeBar);
-            OsdWindow?.Show();
+            try
+            {
+                EnsureCorrectOsdStyle(shouldBeBar);
+                OsdWindow?.Show();
+            }
+            catch (Exception ex)
+            {
+                // Round 30G: the OSD failed to open once (from the tray) and the error went to the general handler. Now
+                // the half-made window is let go, the user's choice to show the OSD stays as it was, and they're told.
+                OsdWindow = null;
+                Log.Instance.ErrorReport("The OSD couldn't open.", ex);
+                Log.Instance.Trace($"The OSD couldn't open.", ex);
+                if (notify)
+                    MessagingCenter.Publish(new NotificationMessage(NotificationType.OsdFailed));
+                return;
+            }
         }
         else
         {

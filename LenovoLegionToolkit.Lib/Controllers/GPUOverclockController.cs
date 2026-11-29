@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Features.Hybrid;
 using LenovoLegionToolkit.Lib.Listeners;
@@ -88,8 +89,12 @@ public class GPUOverclockController
                 return true;
             }
 
-            NVAPI.Initialize();
-            isSupported = NVAPI.GetGPU() is not null;
+            // Off the UI thread: the cards call this, and the check asks Windows (WMI) and NVIDIA's driver.
+            isSupported = await Task.Run(() =>
+            {
+                NVAPI.Initialize();
+                return NVAPI.GetGPU() is not null;
+            }).ConfigureAwait(false);
         }
         catch
         {
@@ -159,7 +164,26 @@ public class GPUOverclockController
     public void OnCleanExit() => _guard.Abandon();
 
 
+    private readonly SemaphoreSlim _applyLock = new(1, 1);
+
+    /// <summary>
+    /// Sends the saved overclock. One apply at a time: the re-apply after a power mode change, a display change, the
+    /// screen waking and the user's own Apply could otherwise overlap, and the older values could land last.
+    /// </summary>
     public async Task<GPUOverclockApplyResult> ApplyStateAsync(bool force = false)
+    {
+        await _applyLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return await ApplyStateCoreAsync(force).ConfigureAwait(false);
+        }
+        finally
+        {
+            _applyLock.Release();
+        }
+    }
+
+    private async Task<GPUOverclockApplyResult> ApplyStateCoreAsync(bool force)
     {
         if (_guard.RecoverFromInterruptedApply())
         {
@@ -304,7 +328,10 @@ public class GPUOverclockController
     {
         var (enabled, _) = GetState();
         if (!enabled)
+        {
+            Log.Instance.Trace($"GPU overclock is off; nothing sent.");
             return false;
+        }
 
         await ApplyStateAsync().ConfigureAwait(false);
         return true;
@@ -394,6 +421,11 @@ public class GPUOverclockController
 
             return minMv > maxMv ? fallback : Narrow((minMv, maxMv), GetMinVoltageLockMv(), GetMaxVoltageLockMv());
         }
+        catch (Exception ex) when (IsGpuAsleep(ex))
+        {
+            Log.Instance.Trace($"The dGPU is asleep; the V/F curve voltage range is LLT's fixed one for now.");
+            return fallback;
+        }
         catch (Exception ex)
         {
             Log.Instance.Trace($"Failed to read the V/F curve voltage range.", ex);
@@ -421,12 +453,20 @@ public class GPUOverclockController
             return (GetClockDeltaRangeMhz(clocks, PublicClockDomain.Graphics, GetMinCoreDeltaMhz(), GetMaxCoreDeltaMhz()),
                 GetClockDeltaRangeMhz(clocks, PublicClockDomain.Memory, GetMinMemoryDeltaMhz(), GetMaxMemoryDeltaMhz()));
         }
+        catch (Exception ex) when (IsGpuAsleep(ex))
+        {
+            Log.Instance.Trace($"The dGPU is asleep; the clock offset ranges are LLT's fixed ones for now.");
+            return (coreFallback, memoryFallback);
+        }
         catch (Exception ex)
         {
             Log.Instance.Trace($"Failed to read the clock offset ranges.", ex);
             return (coreFallback, memoryFallback);
         }
     }
+
+    /// <summary>The dGPU is powered off or gone (it sleeps whenever nothing uses it): expected, not an error worth a stack trace.</summary>
+    private static bool IsGpuAsleep(Exception ex) => ex is NVIDIAApiException { Status: Status.GpuNotPowered or Status.NvidiaDeviceNotFound or Status.PortIdNotFound or Status.HandleInvalidated };
 
     private static (int Min, int Max) GetClockDeltaRangeMhz(IPerformanceStates20ClockEntry[] clocks, PublicClockDomain domain, int fixedMinMhz, int fixedMaxMhz)
     {

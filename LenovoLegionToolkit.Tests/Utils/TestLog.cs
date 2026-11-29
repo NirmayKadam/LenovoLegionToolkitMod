@@ -52,6 +52,8 @@ internal sealed class TestLog : IDisposable
     {
         get
         {
+            // Lines are written by the log's own thread; everything logged so far is in the file after this.
+            Log.Flush(TimeSpan.FromSeconds(5));
             if (!File.Exists(Log.LogPath))
                 return string.Empty;
 
@@ -64,6 +66,7 @@ internal sealed class TestLog : IDisposable
     public void Dispose()
     {
         Log.ReplaceInstance(_previous);
+        Log.Flush(TimeSpan.FromSeconds(5));
         if (Directory.Exists(_folder))
             Directory.Delete(_folder, true);
     }

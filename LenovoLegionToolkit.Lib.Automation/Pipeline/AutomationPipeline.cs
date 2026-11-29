@@ -49,7 +49,12 @@ public class AutomationPipeline
 
     public AutomationPipeline(IAutomationPipelineTrigger trigger) => Trigger = trigger;
 
-    internal async Task RunAsync(List<AutomationPipeline> otherPipelines, CancellationToken token = default)
+    /// <param name="startup">
+    /// The run comes from Indra starting. Steps that are dangerous at start-up (a GPU mode switch, closing apps,
+    /// turning off the screen …) are then skipped whatever the trigger: before, only an "On startup" trigger did that,
+    /// so an automation with "Run on startup" and another trigger ran them at every start.
+    /// </param>
+    internal async Task RunAsync(List<AutomationPipeline> otherPipelines, CancellationToken token = default, bool startup = false)
     {
         if (token.IsCancellationRequested)
         {
@@ -62,6 +67,8 @@ public class AutomationPipeline
         var stepExceptions = new List<Exception>();
 
         AllTriggers.ForEach(t => t.UpdateEnvironment(environment));
+        if (startup)
+            environment.Startup = true;
 
         foreach (var step in GetAllSteps(otherPipelines))
         {
@@ -101,6 +108,8 @@ public class AutomationPipeline
                 Log.Instance.Trace($"Step run failed. [name={step.GetType().Name}]", ex);
 
                 stepExceptions.Add(ex);
+                // A failed step used to be logged as "completed successfully" right after its failure.
+                continue;
             }
 
             Log.Instance.Trace($"Step completed successfully. [type={step.GetType().Name}]");

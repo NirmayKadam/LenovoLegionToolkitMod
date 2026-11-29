@@ -21,11 +21,22 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
     private readonly object _muteStateLock = new();
     private MMDeviceEnumerator? _enumerator;
     private MMDevice? _speakerDevice;
+
+    // The tracked device's ID, kept as text: reading it from the device object again failed on Windows' callback
+    // threads once that device had gone (the dGPU's HDMI audio coming and going), and the switch to the new device
+    // never happened.
+    private string? _speakerDeviceId;
     private bool _disposed;
 
     private bool? _lastMuteState;
 
-    public async Task StartAsync()
+    /// <summary>
+    /// The audio objects are created on a background thread: Windows reports device changes on its own threads, and
+    /// objects created on the UI thread can't be used from there.
+    /// </summary>
+    public Task StartAsync() => ComApartment.RunOutsideStaAsync(StartCoreAsync);
+
+    private async Task StartCoreAsync()
     {
         try
         {
@@ -47,6 +58,7 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
                 try
                 {
                     _lastMuteState = _speakerDevice.AudioEndpointVolume.Mute;
+                    _speakerDeviceId = _speakerDevice.ID;
                     _speakerDevice.AudioEndpointVolume.OnVolumeNotification += OnSpeakerVolumeNotification;
                     Log.Instance.Trace($"VolumeListener started. [device={_speakerDevice.FriendlyName}, mute={_lastMuteState}]");
 
@@ -57,6 +69,7 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
                     Log.Instance.Trace($"VolumeListener: failed to init device [{_speakerDevice.FriendlyName}]: {ex.Message}");
                     _speakerDevice.Dispose();
                     _speakerDevice = null;
+                    _speakerDeviceId = null;
                     _lastMuteState = null;
                 }
             }
@@ -71,18 +84,23 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
         }
     }
 
-    public Task StopAsync()
+    public Task StopAsync() => ComApartment.RunOutsideStaAsync(() =>
     {
-        if (_speakerDevice != null)
-            _speakerDevice.AudioEndpointVolume.OnVolumeNotification -= OnSpeakerVolumeNotification;
-
-        _speakerDevice?.Dispose();
-        _speakerDevice = null;
+        ReleaseTrackedDevice();
+        _lastMuteState = null;
 
         if (_enumerator != null)
         {
-            _enumerator.UnregisterEndpointNotificationCallback(this);
-            _enumerator.Dispose();
+            try
+            {
+                _enumerator.UnregisterEndpointNotificationCallback(this);
+                _enumerator.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Log.Instance.Trace($"VolumeListener: couldn't release the device enumerator: {ex.Message}");
+            }
+
             _enumerator = null;
         }
 
@@ -93,6 +111,37 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
         catch (ObjectDisposedException) { }
 
         return Task.CompletedTask;
+    });
+
+    /// <summary>
+    /// Stops listening to the tracked device and lets it go. A device that has already gone can fail here; that
+    /// never stops the switch to another device.
+    /// </summary>
+    private void ReleaseTrackedDevice()
+    {
+        var device = _speakerDevice;
+        _speakerDevice = null;
+        _speakerDeviceId = null;
+        if (device == null)
+            return;
+
+        try
+        {
+            device.AudioEndpointVolume.OnVolumeNotification -= OnSpeakerVolumeNotification;
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"VolumeListener: couldn't unsubscribe from the previous device: {ex.Message}");
+        }
+
+        try
+        {
+            device.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"VolumeListener: couldn't release the previous device: {ex.Message}");
+        }
     }
 
     public async Task NotifyAsync(bool speakerMute)
@@ -161,7 +210,7 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
     {
         Log.Instance.Trace($"VolumeListener OnDeviceRemoved: id={deviceId}");
 
-        if (_speakerDevice?.ID == deviceId)
+        if (_speakerDeviceId == deviceId)
         {
             Log.Instance.Trace($"VolumeListener: tracked device removed, syncing to active device.");
             ScheduleSync(SyncToActiveDevice);
@@ -274,7 +323,8 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
 
     private void SubscribeToDevice(MMDevice device)
     {
-        if (_speakerDevice?.ID == device.ID)
+        var deviceId = device.ID;
+        if (_speakerDevice != null && _speakerDeviceId == deviceId)
         {
             Log.Instance.Trace($"VolumeListener: already tracking device [{device.FriendlyName}], skipping.");
             device.Dispose();
@@ -297,12 +347,12 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
 
         if (_speakerDevice != null)
         {
-            _speakerDevice.AudioEndpointVolume.OnVolumeNotification -= OnSpeakerVolumeNotification;
-            Log.Instance.Trace($"VolumeListener unsubscribed from: {_speakerDevice.FriendlyName}");
-            _speakerDevice.Dispose();
+            Log.Instance.Trace($"VolumeListener unsubscribing from the previous device. [id={_speakerDeviceId}]");
+            ReleaseTrackedDevice();
         }
 
         _speakerDevice = device;
+        _speakerDeviceId = deviceId;
         _lastMuteState = newMute;
         device.AudioEndpointVolume.OnVolumeNotification += OnSpeakerVolumeNotification;
         Log.Instance.Trace($"VolumeListener subscribed. [device={device.FriendlyName}, mute={_lastMuteState}, previousMute={previousMute}]");
@@ -320,9 +370,7 @@ public class VolumeListener : IListener<VolumeListener.ChangedEventArgs>, IMMNot
     {
         if (_speakerDevice == null) return;
 
-        _speakerDevice.AudioEndpointVolume.OnVolumeNotification -= OnSpeakerVolumeNotification;
-        _speakerDevice.Dispose();
-        _speakerDevice = null;
+        ReleaseTrackedDevice();
         _lastMuteState = null;
         Log.Instance.Trace($"VolumeListener: no render devices, cleared tracked device.");
     }

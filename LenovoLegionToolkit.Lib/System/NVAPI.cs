@@ -87,7 +87,13 @@ internal static class NVAPI
 
     public static void Unload() => NVIDIA.Unload();
 
-    public static bool? HasActiveNvidiaGpu()
+    /// <summary>
+    /// Asks Windows (WMI) whether an NVIDIA GPU is present and working. Always queried off the UI thread: there the
+    /// WMI objects failed ("Specified cast is not valid") while the dGPU was waking, and the query held up the UI.
+    /// </summary>
+    public static bool? HasActiveNvidiaGpu() => ComApartment.RunOutsideSta(QueryActiveNvidiaGpu);
+
+    private static bool? QueryActiveNvidiaGpu()
     {
         try
         {

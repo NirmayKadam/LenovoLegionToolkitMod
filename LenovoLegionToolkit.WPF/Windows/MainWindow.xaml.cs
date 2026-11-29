@@ -603,6 +603,15 @@ public partial class MainWindow
 
     private void ThemeToggle_Click(object sender, MouseButtonEventArgs e) => CycleTheme();
 
+    private void ThemeToggle_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not Key.Enter and not Key.Space)
+            return;
+
+        e.Handled = true;
+        CycleTheme();
+    }
+
     private void CycleTheme()
     {
         var values = Enum.GetValues<Theme>();
@@ -880,8 +889,7 @@ public partial class MainWindow
         if (!_applicationSettings.Store.MinimizeToTray)
             return;
 
-        SetEfficiencyMode(true);
-        Hide();
+        Hide();   // IsVisibleChanged turns the power saving on (unless the OSD is shown)
         ShowInTaskbar = true;
     }
 
@@ -914,29 +922,8 @@ public partial class MainWindow
 
     private bool IsVisibleToUser => IsVisible && WindowState != WindowState.Minimized;
 
-    private void UpdateEfficiencyMode() => SetEfficiencyMode(!IsVisibleToUser);
-
-    private static unsafe void SetEfficiencyMode(bool enabled)
-    {
-        const uint PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION = 0x00000004;
-
-        var priorityClass = enabled
-            ? PROCESS_CREATION_FLAGS.IDLE_PRIORITY_CLASS
-            : PROCESS_CREATION_FLAGS.NORMAL_PRIORITY_CLASS;
-        PInvoke.SetPriorityClass(PInvoke.GetCurrentProcess(), priorityClass);
-
-        var state = new PROCESS_POWER_THROTTLING_STATE
-        {
-            Version = PInvoke.PROCESS_POWER_THROTTLING_CURRENT_VERSION,
-            ControlMask = PInvoke.PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
-            StateMask = enabled ? (PInvoke.PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION) : 0,
-        };
-
-        PInvoke.SetProcessInformation(PInvoke.GetCurrentProcess(),
-            PROCESS_INFORMATION_CLASS.ProcessPowerThrottling,
-            &state,
-            (uint)sizeof(PROCESS_POWER_THROTTLING_STATE));
-    }
+    /// <summary>Power saving while hidden; the process priority is never lowered (see <see cref="EfficiencyMode"/>).</summary>
+    private static void UpdateEfficiencyMode() => EfficiencyMode.Update();
 
     public void SetWindowOpacity(double opacity)
     {

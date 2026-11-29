@@ -22,6 +22,9 @@ public class StorageSensorProvider : ISensorProvider
     };
 
     public bool IsAvailable => _sensors.Count > 0;
+
+    /// <summary>How many disks with a temperature reading were found (0 before discovery).</summary>
+    public int DiskCount => _sensors.Count;
     public IReadOnlyDictionary<SensorItem, float> Values { get; private set; } = new Dictionary<SensorItem, float>();
 
     private static readonly SensorItem[] DiskItems = [SensorItem.Disk1Temperature, SensorItem.Disk2Temperature];
