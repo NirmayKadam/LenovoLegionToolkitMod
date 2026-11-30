@@ -61,7 +61,9 @@ public partial class SensorsControlV2
         InitializeContextMenu();
         Loaded += SensorsControl_Loaded;
         Unloaded += SensorsControl_Unloaded;
-        IsVisibleChanged += (_, _) => SyncSensorUpdates();
+        // Collected only while on screen: not while the window is minimized or hidden in the tray (it used to keep the
+        // detailed sensors reading the hardware every 1-2 s while minimized).
+        OnScreen.Track(this, SyncSensorUpdates);
         SizeChanged += (_, e) => { if (e.WidthChanged) AdjustCardWidths(); };
 
         _cardTypeMap = new Dictionary<SensorCardType, FrameworkElement>
@@ -250,8 +252,7 @@ public partial class SensorsControlV2
         StartSensorUpdates();
     }
 
-    private bool ShouldCollect() => IsLoaded
-                                    && IsVisible
+    private bool ShouldCollect() => OnScreen.Is(this)
                                     && _dashboardSettings.Store.ShowSensors
                                     && _applicationSettings.Store.EnableHardwareSensors;
 

@@ -39,6 +39,12 @@ public class NoGameProcessOpenedTests
     [InlineData("LenovoLegionToolkit.Lib", "Extensions", "PhyscialGPUExtensions.cs")]
     [InlineData("LenovoLegionToolkit.Lib", "Extensions", "ProcessExtensions.cs")]
     [InlineData("LenovoLegionToolkit.Lib", "System", "ProcessImagePath.cs")]
+    [InlineData("LenovoLegionToolkit.Lib", "GameLibrary", "GameCenterLibrary.cs")]   // Round F2: the Game Center
+    [InlineData("LenovoLegionToolkit.Lib", "GameLibrary", "LauncherLibraries.cs")]
+    [InlineData("LenovoLegionToolkit.Lib", "GameLibrary", "GameLauncher.cs")]
+    [InlineData("LenovoLegionToolkit.WPF", "Pages", "GamesPage.xaml.cs")]
+    [InlineData("LenovoLegionToolkit.Lib", "GameLibrary", "SessionInsights.cs")]
+    [InlineData("LenovoLegionToolkit.Lib", "GameLibrary", "GameProfileEdits.cs")]
     public void FindingGamesAndReadingTheirPaths_OpensNoProcess(params string[] relativePath)
     {
         var source = File.ReadAllText(Path.Combine([HelpContentTests.FindRepositoryRoot(), .. relativePath]));

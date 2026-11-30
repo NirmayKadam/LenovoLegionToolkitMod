@@ -76,6 +76,11 @@ public sealed class BackgroundServicesControllerTests : IDisposable
 
         public Task<bool> SetPowerModeAsync(PowerModeState mode) => throw new NotSupportedException("Background services don't change the power mode.");
 
+        // Nor make network policies (Round F9).
+        public Task<bool> AddNetworkPolicyAsync(NetworkPolicy policy) => throw new NotSupportedException("Background services don't make network policies.");
+        public Task<bool> RemoveNetworkPoliciesAsync(IReadOnlyCollection<string> names) => throw new NotSupportedException("Background services don't make network policies.");
+        public Task<bool> RemoveLeftoverNetworkPoliciesAsync() => throw new NotSupportedException("Background services don't make network policies.");
+
         public IReadOnlyList<int> FindByName(string exeName) => throw new InvalidOperationException("Apps are not touched here.");
         public bool IsRunning(int processId, string reportedName) => throw new InvalidOperationException("Apps are not touched here.");
         public AppProcess? ReadApp(int processId) => throw new InvalidOperationException("Apps are not touched here.");

@@ -79,4 +79,13 @@ internal interface IGameProfileSystem
 
     /// <summary>Switches the laptop's power mode (as Fn+Q would). False when the laptop doesn't offer that mode or it failed.</summary>
     Task<bool> SetPowerModeAsync(PowerModeState mode);
+
+    /// <summary>Round F9: creates a network policy in Windows' active store (gone after a restart). True when it was made.</summary>
+    Task<bool> AddNetworkPolicyAsync(NetworkPolicy policy);
+
+    /// <summary>Round F9: removes these network policies (Indra's only). True when they are gone.</summary>
+    Task<bool> RemoveNetworkPoliciesAsync(IReadOnlyCollection<string> names);
+
+    /// <summary>Round F9: removes every network policy of Indra's left in the active store.</summary>
+    Task<bool> RemoveLeftoverNetworkPoliciesAsync();
 }

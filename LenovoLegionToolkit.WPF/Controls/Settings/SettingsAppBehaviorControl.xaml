@@ -116,6 +116,17 @@
                     Click="MinimizeToTrayToggle_Click"
                     Visibility="Hidden" />
             </custom:CardControl>
+            <custom:CardControl Margin="0,0,0,8" Icon="PanelBottom20">
+                <custom:CardControl.Header>
+                    <controls:CardHeaderControl Title="{x:Static resources:Resource.SettingsPage_TrayQuickPanel_Title}" HelpKey="Help_Settings_TrayQuickPanel" Subtitle="{x:Static resources:Resource.SettingsPage_TrayQuickPanel_Message}" />
+                </custom:CardControl.Header>
+                <wpfui:ToggleSwitch
+                    x:Name="_trayQuickPanelToggle"
+                    Margin="0,0,0,8"
+                    AutomationProperties.Name="{x:Static resources:Resource.SettingsPage_TrayQuickPanel_Title}"
+                    Click="TrayQuickPanelToggle_Click"
+                    Visibility="Hidden" />
+            </custom:CardControl>
             <custom:CardControl Margin="0,0,0,8" Icon="DismissSquare24">
                 <custom:CardControl.Header>
                     <controls:CardHeaderControl Title="{x:Static resources:Resource.SettingsPage_MinimizeOnClose_Title}" HelpKey="Help_Settings_MinimizeOnClose" Subtitle="{x:Static resources:Resource.SettingsPage_MinimizeOnClose_Message}" />

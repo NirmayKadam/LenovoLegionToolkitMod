@@ -15,9 +15,9 @@ public static class TourSteps
         new(SymbolRegular.Gauge24, Resource.Tour_PowerModes_Title, Resource.Tour_PowerModes_Text, "dashboard"),
         new(SymbolRegular.Grid24, Resource.Tour_Dashboard_Title, Resource.Tour_Dashboard_Text, "dashboard"),
         new(SymbolRegular.WrenchScrewdriver24, Resource.Tour_GodMode_Title, Resource.Tour_GodMode_Text, "dashboard"),
-        new(SymbolRegular.WeatherDuststorm24, Resource.Tour_FanCurves_Title, Resource.Tour_FanCurves_Text, "settings", "Power"),
+        new(SymbolRegular.WeatherDuststorm24, Resource.Tour_FanCurves_Title, Resource.Tour_FanCurves_Text, "performance"),
         new(SymbolRegular.ProjectionScreen24, Resource.Tour_Osd_Title, Resource.Tour_Osd_Text, "settings", "AppBehavior"),
-        new(SymbolRegular.ShieldCheckmark24, Resource.Tour_GameSafe_Title, Resource.Tour_GameSafe_Text, "settings", "AppBehavior"),
+        new(SymbolRegular.ShieldCheckmark24, Resource.Tour_GameSafe_Title, Resource.Tour_GameSafe_Text, "games"),
         new(SymbolRegular.Settings24, Resource.Tour_Settings_Title, Resource.Tour_Settings_Text, "settings", "AppBehavior"),
     ];
 

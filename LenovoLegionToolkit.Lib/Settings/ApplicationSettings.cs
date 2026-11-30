@@ -23,6 +23,24 @@ public class ApplicationSettings : AbstractSettings<ApplicationSettingsStore>
         public Dictionary<ITSMode, Dictionary<PowerOverrideKey, string>> ITSOverrides { get; set; } = [];
 
         public bool MinimizeToTray { get; set; } = true;
+
+    /// <summary>A click on the tray icon opens the quick panel (Round F4); off: it opens Indra as before. A double click always opens Indra.</summary>
+    public bool TrayClickOpensQuickPanel { get; set; } = true;
+
+    /// <summary>Keep a history of temperatures and fans (Round F5): a reading every 30 s, 30 days, on this laptop only. Off by default.</summary>
+    public bool KeepSensorHistory { get; set; }
+
+    /// <summary>Travel charge is on (Round F6): the battery mode to set again once the battery is full; null when off.</summary>
+    public BatteryState? TravelChargeRestoreTo { get; set; }
+
+    /// <summary>While a game runs, the HWiNFO integration stops and starts again after (30 Nov). On by default.</summary>
+    public bool PauseHWiNFOWhileGaming { get; set; } = true;
+
+    /// <summary>While a game runs, the sensor history isn't recorded (30 Nov). On by default.</summary>
+    public bool PauseSensorHistoryWhileGaming { get; set; } = true;
+
+    /// <summary>The one-time notice "Indra paused … while you play" was shown.</summary>
+    public bool GamingPauseNoticeShown { get; set; }
         public bool MinimizeOnClose { get; set; }
         public bool LegacyPluginNoticeShown { get; set; }
         public WindowSize? WindowSize { get; set; }

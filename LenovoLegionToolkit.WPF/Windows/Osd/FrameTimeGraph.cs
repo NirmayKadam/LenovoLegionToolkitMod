@@ -10,7 +10,7 @@ namespace LenovoLegionToolkit.WPF.Windows.Osd;
 
 /// <summary>
 /// The OSD's frame-time graph: each frame of the last few seconds, oldest on the left, stutters (frames over twice
-/// the median) in <see cref="SpikeBrush"/>, and a faint line at the median. It reads <see cref="History"/> at most
+/// the median) in the stutter colour (<see cref="SetBrushes"/>), and a faint line at the median. It reads <see cref="History"/> at most
 /// 30 times a second, and only while it is visible (the OSD is shown and the item is on); it draws nothing until real
 /// frames arrive.
 /// </summary>

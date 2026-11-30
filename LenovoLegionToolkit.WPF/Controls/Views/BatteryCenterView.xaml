@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Views.BatteryCenterView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--  Round F6: the battery's health over time, how long it lasts in each power mode, and travel charge.  -->
+    <StackPanel>
+        <TextBlock FontSize="14" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Resource.BatteryCenter_Health_Title}" />
+        <TextBlock x:Name="_healthText" Margin="0,4,0,0" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+        <controls:HistoryChartControl x:Name="_healthChart" Margin="0,6,0,16" />
+
+        <TextBlock FontSize="14" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{x:Static resources:Resource.BatteryCenter_Runtime_Title}" />
+        <ItemsControl x:Name="_runtimes" Margin="0,4,0,16">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Margin="0,1" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <custom:CardControl Margin="0,0,0,8" Icon="Airplane24">
+            <custom:CardControl.Header>
+                <controls:CardHeaderControl
+                    x:Name="_travelHeader"
+                    Title="{x:Static resources:Resource.BatteryCenter_Travel_Title}"
+                    HelpKey="Help_Battery_TravelCharge"
+                    Subtitle="{x:Static resources:Resource.BatteryCenter_Travel_Message}" />
+            </custom:CardControl.Header>
+            <wpfui:Button
+                x:Name="_travelButton"
+                Appearance="Secondary"
+                Click="TravelButton_Click"
+                Content="{x:Static resources:Resource.BatteryCenter_Travel_Start}" />
+        </custom:CardControl>
+    </StackPanel>
+</UserControl>

@@ -14,6 +14,7 @@ using LenovoLegionToolkit.WPF.Resources;
 using LenovoLegionToolkit.WPF.Settings;
 using Wpf.Ui.Common;
 using MenuItem = Wpf.Ui.Controls.MenuItem;
+using LenovoLegionToolkit.WPF.Utils;
 
 namespace LenovoLegionToolkit.WPF.Controls.Dashboard;
 
@@ -120,6 +121,13 @@ public partial class SensorsControl
             {
                 try
                 {
+                    // Minimized still counts as visible to WPF: nothing is read while nobody can see the cards.
+                    if (!Motion.IsWindowShown)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(_dashboardSettings.Store.SensorsRefreshIntervalSeconds), token);
+                        continue;
+                    }
+
                     var data = await _controller.GetDataAsync();
                     Dispatcher.Post(() => UpdateValues(data));
                     await Task.Delay(TimeSpan.FromSeconds(_dashboardSettings.Store.SensorsRefreshIntervalSeconds), token);

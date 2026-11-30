@@ -148,6 +148,36 @@ public sealed class GameProfileControllerTests : IDisposable
             PowerMode = mode;
             return Task.FromResult(true);
         }
+
+        /// <summary>Round F9: the network policies now in Windows' active store, by name.</summary>
+        public HashSet<string> NetworkPolicies { get; } = [];
+
+        /// <summary>Policies Windows refuses to make, by name.</summary>
+        public HashSet<string> RefusedPolicies { get; } = [];
+
+        public Task<bool> AddNetworkPolicyAsync(NetworkPolicy policy)
+        {
+            Calls.Add($"qos add {policy.Name}");
+            if (RefusedPolicies.Contains(policy.Name))
+                return Task.FromResult(false);
+            NetworkPolicies.Add(policy.Name);
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> RemoveNetworkPoliciesAsync(IReadOnlyCollection<string> names)
+        {
+            Calls.Add($"qos remove {string.Join(", ", names)}");
+            foreach (var name in names)
+                NetworkPolicies.Remove(name);
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> RemoveLeftoverNetworkPoliciesAsync()
+        {
+            Calls.Add("qos leftovers");
+            NetworkPolicies.RemoveWhere(n => n.StartsWith(NetworkPriority.Prefix, StringComparison.Ordinal));
+            return Task.FromResult(true);
+        }
     }
 
     private GameProfile Profile(Action<GameProfile>? configure = null)
@@ -1004,6 +1034,96 @@ public sealed class GameProfileControllerTests : IDisposable
 
         Assert.Equal(PowerModeState.Balance, system.PowerMode);
         Assert.Null(session.Store.ProfileId);
+    }
+
+    // ---- Network priority (Round F9) ----
+
+    [Fact]
+    public async Task NetworkPriority_IsMadeWhenTheGameStarts_AndRemovedWhenItEnds()
+    {
+        var system = new ScriptedSystem();
+        var (controller, session, _) = Create(system, Profile(p =>
+        {
+            p.PrioritizeNetwork = true;
+            p.LimitNetworkApps = ["OneDrive"];
+        }));
+
+        await controller.ProcessStartedAsync("game", GamePid);
+
+        Assert.Equal(["qos add Indra game priority game.exe", "qos add Indra game limit OneDrive.exe"], system.Calls);
+        Assert.Equal(2, system.NetworkPolicies.Count);
+        Assert.Equal(["Indra game priority game.exe", "Indra game limit OneDrive.exe"], session.Store.NetworkPolicies);
+
+        system.Calls.Clear();
+        await controller.ProcessStoppedAsync("game", GamePid);
+
+        Assert.Equal(["qos remove Indra game priority game.exe, Indra game limit OneDrive.exe"], system.Calls);
+        Assert.Empty(system.NetworkPolicies);
+        Assert.Empty(session.Store.NetworkPolicies);
+    }
+
+    [Fact]
+    public async Task APolicyWindowsRefuses_IsAProblem_AndIsntRemovedLater()
+    {
+        var system = new ScriptedSystem();
+        system.RefusedPolicies.Add("Indra game priority game.exe");
+        var (controller, session, _) = Create(system, Profile(p => p.PrioritizeNetwork = true));
+        var events = new List<GameProfileReport>();
+        controller.Reported += (_, r) => events.Add(r);
+
+        await controller.ProcessStartedAsync("game", GamePid);
+
+        Assert.Equal(1, events.Single().Problems);
+        Assert.Empty(session.Store.NetworkPolicies);
+
+        system.Calls.Clear();
+        await controller.ProcessStoppedAsync("game", GamePid);
+        Assert.Empty(system.Calls);
+    }
+
+    [Fact]
+    public async Task AfterLltWasEndedMidGame_TheNextStartRemovesTheNetworkPolicies()
+    {
+        var system = new ScriptedSystem();
+        var (first, _, _) = Create(system, Profile(p => p.PrioritizeNetwork = true));
+        await first.ProcessStartedAsync("game", GamePid);   // then LLT is ended mid-game
+
+        var (next, session, _) = Create(system, Profile(p => p.PrioritizeNetwork = true));
+        await next.RecoverAsync();
+
+        Assert.Empty(system.NetworkPolicies);
+        Assert.Empty(session.Store.NetworkPolicies);
+    }
+
+    [Fact]
+    public async Task Leftovers_AreRemovedAtStart_OnlyWhenAProfileUsesNetworkPriority()
+    {
+        var withNetwork = new ScriptedSystem();
+        withNetwork.NetworkPolicies.Add("Indra game priority old.exe");
+        withNetwork.NetworkPolicies.Add("Someone else's policy");
+        var (controller, _, _) = Create(withNetwork, Profile(p => p.LimitNetworkApps = ["OneDrive"]));
+        await controller.StartAsync();
+
+        Assert.Equal(["Someone else's policy"], withNetwork.NetworkPolicies);
+
+        var without = new ScriptedSystem();
+        var (plain, _, _) = Create(without, Profile());
+        await plain.StartAsync();
+
+        Assert.DoesNotContain("qos leftovers", without.Calls);
+    }
+
+    [Fact]
+    public async Task GameMode_PrioritisesTheGameByItsFullName_NotTheCutOneWindowsReported()
+    {
+        // The policy matches the whole file name; "VALORANT-Win64-.exe" would match nothing.
+        var system = new ScriptedSystem();
+        var (controller, _) = CreateWithGameMode(system, m => m.PrioritizeNetwork = true, [Valorant]);
+        await controller.RefreshAsync();
+
+        await controller.ProcessStartedAsync(ValorantAsReported, GamePid);
+
+        Assert.Equal([$"qos add Indra game priority {Valorant}.exe"], system.Calls);
     }
 
     [Fact]

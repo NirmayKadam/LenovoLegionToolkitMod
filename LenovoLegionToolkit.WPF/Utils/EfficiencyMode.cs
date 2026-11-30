@@ -26,7 +26,8 @@ internal static class EfficiencyMode
     internal static void Update()
     {
         var window = App.MainWindowInstance;
-        var windowShown = window is { IsVisible: true } && window.WindowState != WindowState.Minimized;
+        // The tray quick panel (Round F4) counts as the window being shown.
+        var windowShown = (window is { IsVisible: true } && window.WindowState != WindowState.Minimized) || Windows.Utils.QuickPanelWindow.IsOpen;
         var osdShown = App.Current?.OsdWindow is { IsVisible: true };
 
         var save = ShouldSave(windowShown, osdShown);

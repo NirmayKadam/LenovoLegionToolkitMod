@@ -26,9 +26,12 @@ Indra is a lightweight Windows app for Lenovo gaming laptops that replaces Lenov
 
 - **Custom mode and fan curves:** your own power limits and a fan curve for each power mode, with a 30-second undo.
 - **Power mode profiles:** what each mode changes (fan curve, Windows power plan or mode) on one page.
-- **Games:** game detection, game profiles (per-game power mode, closing or slowing apps, pausing services), Game mode for any game Windows knows, and game-safe mode that steps aside while an anti-cheat game runs.
+- **Game Center:** every installed game (Steam, Epic, GOG, Xbox / Microsoft Store and the games Windows knows) with its profile, sessions and problems in one place. Game profiles set a per-game power mode, close or slow other apps, pause services and can give the game's network traffic priority. Game mode covers any game Windows knows, and game-safe mode steps aside while an anti-cheat game runs. Indra's optional extras can pause by themselves while you play.
 - **Game session report:** a short summary after each game (FPS, temperatures, GPU clock and power, driver errors), with history and CSV export.
 - **On-screen display** with FPS, frame times and sensors, and a quick toggle.
+- **Performance tools:** a history of temperatures and fans (with a hint when the fans start working harder than they used to), what may be slowing the laptop down, and a mode compare test that shows what each power mode really holds.
+- **Battery center:** battery health over time, how long the battery lasts in each power mode, and a one-time charge to 100%.
+- **Easier to reach:** pages for Games, Performance, Display and Health, a search box (Ctrl+K), a tray quick panel, and ready-made automations.
 - **A calmer, safer app:** safe start after a crash, a freeze watchdog, a health check of your Windows settings, and a read-only safety report of what Indra changed.
 - **Three looks:** Fluent glass, Neon and Retro CRT, with an animation setting, a live status strip and a quick light/dark toggle in the title bar.
 - **From Lenovo Legion Toolkit 2.38:** more supported laptops, readings for every system fan, a choice of CPU temperature source, dynamic refresh rate, the power button light, charge thresholds (on laptops with Lenovo's power management driver), more Fn keys (Fn+I, Fn+K and the media keys), an Auto setting for the white keyboard backlight, and a report of what is still running when Lenovo's software can't be fully disabled. The extra Fn keys use a keyboard hook only while one of them has an action, and game-safe mode removes it while an anti-cheat game runs.

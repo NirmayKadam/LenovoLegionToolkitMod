@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.System;
@@ -41,6 +42,16 @@ public class ChargeThresholdFeature : IFeature<ChargeThreshold>
                 return false;
             }
 
+            // Laptops without Lenovo's charge threshold service (the LOQ) used to throw and log a full exception on
+            // every check, including each time the quick panel opened. Now it's a plain "no" with one log line.
+            var batteryCount = await Task.Run(() => GetBatteries().Length).ConfigureAwait(false);
+            if (!HasSupportedBattery(batteryCount, AppFlags.Instance.Debug))
+            {
+                if (Interlocked.Exchange(ref _loggedUnsupported, 1) == 0)
+                    Log.Instance.Trace($"Charge threshold isn't supported here: no battery with charge threshold support was found.");
+                return false;
+            }
+
             _ = await GetStateAsync().ConfigureAwait(false);
 
             return true;
@@ -52,6 +63,11 @@ public class ChargeThresholdFeature : IFeature<ChargeThreshold>
             return false;
         }
     }
+
+    private int _loggedUnsupported;
+
+    /// <summary>Supported when Lenovo's service lists a battery (debug mode shows the card with placeholder values).</summary>
+    internal static bool HasSupportedBattery(int batteryCount, bool debug) => batteryCount > 0 || debug;
 
     public Task<ChargeThreshold[]> GetAllStatesAsync() => Task.FromResult<ChargeThreshold[]>([]);
 

@@ -265,3 +265,13 @@ ID3D11DeviceContext
 
 ITaskbarList
 GetLastInputInfo
+GetMessage
+TranslateMessage
+DispatchMessage
+PostThreadMessage
+GetCurrentThreadId
+PeekMessage
+WM_QUIT
+QueryServiceStatus
+SC_MANAGER_CONNECT
+SERVICE_QUERY_STATUS

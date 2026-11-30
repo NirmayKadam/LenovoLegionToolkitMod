@@ -15,6 +15,9 @@ public class DpiScaleControl : AbstractComboBoxFeatureCardControl<DpiScale>
 {
     private readonly DisplayConfigurationListener _listener = IoCContainer.Resolve<DisplayConfigurationListener>();
 
+    /// <summary>Reading the display's scales took up to a second on the window's thread; done on a worker thread (Round F0).</summary>
+    protected override bool ReadsOffTheUiThread => true;
+
     public DpiScaleControl()
     {
         Icon = SymbolRegular.TextFontSize24;

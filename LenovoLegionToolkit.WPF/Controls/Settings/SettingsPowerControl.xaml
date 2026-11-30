@@ -45,30 +45,6 @@
                     </UniformGrid>
                 </StackPanel>
             </Border>
-            <custom:CardControl Margin="0,0,0,8" Icon="WeatherDuststorm24">
-                <custom:CardControl.Header>
-                    <controls:CardHeaderControl
-                        Title="{x:Static resources:Resource.FanCurvesWindow_Title}"
-                        Subtitle="{x:Static resources:Resource.SettingsPage_FanCurves_Message}"
-                        HelpKey="Help_FanCurves" />
-                </custom:CardControl.Header>
-                <wpfui:Button
-                    Appearance="Secondary"
-                    Click="FanCurvesButton_Click"
-                    Content="{x:Static resources:Resource.SettingsPage_FanCurves_Open}" />
-            </custom:CardControl>
-            <custom:CardControl Margin="0,0,0,8" Icon="Layer24">
-                <custom:CardControl.Header>
-                    <controls:CardHeaderControl
-                        Title="{x:Static resources:Resource.PowerModeProfiles_Title}"
-                        Subtitle="{x:Static resources:Resource.SettingsPage_PowerModeProfiles_Message}"
-                        HelpKey="Help_Settings_PowerModeProfiles" />
-                </custom:CardControl.Header>
-                <wpfui:Button
-                    Appearance="Secondary"
-                    Click="PowerModeProfilesButton_Click"
-                    Content="{x:Static resources:Resource.SettingsPage_FanCurves_Open}" />
-            </custom:CardControl>
             <custom:CardControl
                 x:Name="_restoreITSModeOnStartupCard"
                 Margin="0,0,0,8"

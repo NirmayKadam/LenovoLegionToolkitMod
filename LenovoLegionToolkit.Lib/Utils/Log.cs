@@ -238,14 +238,24 @@ public class Log
             }
 
             _written.Reset();
-            if (!_writerRunning)
-            {
-                _writerRunning = true;
-                new Thread(() => WriterLoop(path)) { IsBackground = true, Name = "Indra log writer" }.Start();
-            }
         }
 
+        StartWriterOnce(path);
         _wake.Set();
+    }
+
+    /// <summary>
+    /// Starts the writer thread the first time a line is logged; it then runs as long as the app (Round F0). It used to
+    /// end after 10 s with nothing to write and be started again by the next line inside the lock, so a thread start that
+    /// was slow (the app in power saving on a busy PC) held up every thread that logged, the window's too: on 29 Nov the
+    /// threads waited 16 s and an Fn+Q pop-up came 33 s late.
+    /// </summary>
+    private void StartWriterOnce(string path)
+    {
+        if (Interlocked.CompareExchange(ref _writerStarted, 1, 0) != 0)
+            return;
+
+        new Thread(() => WriterLoop(path)) { IsBackground = true, Name = "Indra log writer" }.Start();
     }
 
     // ---- Writing (Round 30G) ----
@@ -256,12 +266,11 @@ public class Log
     /// <summary>Lines kept waiting at most; beyond that (a disk that has stopped) new ones are dropped and counted.</summary>
     internal const int MaxPendingLines = 20_000;
 
-    /// <summary>The writer thread ends after this long with nothing to write, and starts again with the next line.</summary>
-    private static readonly TimeSpan WriterIdleExit = TimeSpan.FromSeconds(10);
-
     private List<string> _pending = [];
     private int _dropped;
-    private bool _writerRunning;
+
+    /// <summary>1 once the writer thread was started (it runs as long as the app); 0 before, or after it failed.</summary>
+    private int _writerStarted;
     private readonly AutoResetEvent _wake = new(false);
     private readonly ManualResetEventSlim _written = new(true);
 
@@ -310,27 +319,14 @@ public class Log
                     continue;
                 }
 
-                if (_wake.WaitOne(WriterIdleExit))
-                    continue;
-
-                lock (_lock)
-                {
-                    if (_pending.Count == 0 && _dropped == 0)
-                    {
-                        _writerRunning = false;
-                        return;
-                    }
-                }
+                _wake.WaitOne();   // until the next line; the thread never ends while the app runs
             }
         }
         catch
         {
-            // The log must never take the app down. The next line starts a new writer.
-            lock (_lock)
-            {
-                _writerRunning = false;
-                _written.Set();
-            }
+            // The log must never take the app down. The next line starts a new writer (outside the lock).
+            _written.Set();
+            Volatile.Write(ref _writerStarted, 0);
         }
     }
 

@@ -103,6 +103,12 @@ public class IoCModule : Module
         builder.Register<GameProfiles.BackgroundServicesController>();
         builder.Register<GpuDriverErrorMonitor>();
         builder.Register<GameSessions.GameSessionRecorder>();
+        builder.Register<History.SensorHistoryRecorder>();
+        builder.Register<BatteryCenter.TravelChargeController>();
+        builder.Register<BatteryCenter.BatteryCenterRecorder>();
+        builder.Register<ModeCompare.ModeCompareHardware>();
+        builder.Register<ModeCompare.ModeCompareRunner>();
+        builder.Register<GameProfiles.GamingPauseController>();
         builder.Register<GameSessionSettings>();
         builder.Register<RefreshRateFeature>();
         builder.Register<ResolutionFeature>();

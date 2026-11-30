@@ -1,0 +1,64 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.SearchBoxControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <Grid>
+        <wpfui:TextBox
+            x:Name="_textBox"
+            Height="30"
+            Padding="8,4,8,4"
+            VerticalContentAlignment="Center"
+            AutomationProperties.Name="{x:Static resources:Resource.Search_Placeholder}"
+            ClearButtonEnabled="True"
+            FontSize="12"
+            Icon="Search24"
+            LostKeyboardFocus="TextBox_LostKeyboardFocus"
+            PlaceholderText="{x:Static resources:Resource.Search_Placeholder}"
+            PreviewKeyDown="TextBox_PreviewKeyDown"
+            TextChanged="TextBox_TextChanged" />
+
+        <Popup
+            x:Name="_popup"
+            AllowsTransparency="True"
+            Placement="Bottom"
+            PlacementTarget="{Binding ElementName=_textBox}"
+            StaysOpen="False">
+            <Border
+                MinWidth="{Binding ActualWidth, ElementName=_textBox}"
+                Margin="0,4,0,0"
+                Padding="4"
+                Background="{DynamicResource ApplicationBackgroundBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource ControlCornerRadius}">
+                <Grid>
+                    <ListBox
+                        x:Name="_results"
+                        MaxHeight="360"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        MouseLeftButtonUp="Results_MouseLeftButtonUp">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,2">
+                                    <TextBlock FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="{Binding Title}" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Where}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock
+                        x:Name="_noResults"
+                        Margin="8,6"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Text="{x:Static resources:Resource.Search_NoResults}"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

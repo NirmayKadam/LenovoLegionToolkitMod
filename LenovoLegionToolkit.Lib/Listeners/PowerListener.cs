@@ -15,7 +15,9 @@ namespace LenovoLegionToolkit.Lib.Listeners;
 
 public class PowerListener(IMainThreadDispatcher mainThreadDispatcher) : NativeWindow, IListener<PowerListener.ChangedEventArgs>, IDisposable
 {
-    private const int PollIntervalMs = 500;
+    // 2 s since 30 Nov (was 0.5 s): Windows' notification above covers most changes at once; the poll only catches the
+    // rest, and it ran twice a second for the whole session on ITS-mode laptops.
+    internal const int PollIntervalMs = 2000;
 
     private static readonly Guid GuidPowerSchemePersonality = Guid.Parse("245D8541-3943-4422-B025-13A784F679B7");
 

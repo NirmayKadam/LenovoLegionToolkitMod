@@ -291,7 +291,6 @@ public sealed class GameSessionRecorder
         }
     }
 
-    /// <summary>The real readings. Nothing here needs a kernel driver except GPU power, which is read only when allowed.</summary>
     /// <summary>
     /// The real readings. Nothing here needs a kernel driver except GPU power, which is read only when allowed. Each
     /// source is read on its own: one that fails (a Lenovo sensor read timing out) used to throw away the whole sample,

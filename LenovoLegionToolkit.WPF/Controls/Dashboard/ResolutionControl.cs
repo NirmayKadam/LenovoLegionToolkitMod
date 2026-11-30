@@ -23,6 +23,9 @@ public class ResolutionControl : AbstractComboBoxFeatureCardControl<Resolution>
         this.WhileLoaded(() => _listener.Changed += Listener_Changed, () => _listener.Changed -= Listener_Changed);
     }
 
+    /// <summary>Listing the display's modes can take a second; done on a worker thread (Round F0).</summary>
+    protected override bool ReadsOffTheUiThread => true;
+
     protected override async Task OnRefreshAsync()
     {
         await base.OnRefreshAsync();

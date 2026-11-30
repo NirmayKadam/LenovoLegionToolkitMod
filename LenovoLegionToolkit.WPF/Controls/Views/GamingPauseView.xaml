@@ -1,0 +1,30 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Views.GamingPauseView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources">
+
+    <!--  30 Nov: Indra's optional parts that pause while a game runs. Decided here once; nothing asks during a game.  -->
+    <custom:CardControl Margin="0,0,0,8" Icon="Games24">
+        <custom:CardControl.Header>
+            <controls:CardHeaderControl
+                Title="{x:Static resources:Resource.GamingPause_Title}"
+                HelpKey="Help_GamingPause"
+                Subtitle="{x:Static resources:Resource.GamingPause_Message}" />
+        </custom:CardControl.Header>
+        <StackPanel>
+            <CheckBox
+                x:Name="_hwinfo"
+                Margin="0,2"
+                Click="CheckBox_Click"
+                Content="{x:Static resources:Resource.GamingPause_HWiNFO}" />
+            <CheckBox
+                x:Name="_history"
+                Margin="0,2"
+                Click="CheckBox_Click"
+                Content="{x:Static resources:Resource.GamingPause_History}" />
+        </StackPanel>
+    </custom:CardControl>
+</UserControl>

@@ -49,7 +49,8 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     private HPOWERNOTIFY _consoleDisplayStateNotificationHandle;
     private HPOWERNOTIFY _lidSwitchStateChangeNotificationHandle;
     private HPOWERNOTIFY _powerSavingStateChangeNotificationHandle;
-    private HHOOK _kbHook;
+    // The keyboard hook runs on a thread of its own (30 Nov): on the UI thread, a busy UI delayed every key press.
+    private readonly LowLevelHookThread _kbHookThread;
 
     private bool _lastCapslockState;
     private bool _lastNumlockState;
@@ -83,6 +84,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
         ReadLockKeyStates();
         _kbProc = LowLevelKeyboardProc;
+        _kbHookThread = new LowLevelHookThread(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, "Keyboard hook (lock keys, Smart Fn Lock)");
     }
 
     /// <summary>
@@ -94,7 +96,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
         smartFnLockOn || (!notificationsOff && (capsLockNotification || numLockNotification));
 
     /// <summary>Whether the keyboard hook is installed right now.</summary>
-    internal bool IsKeyboardHookInstalled => _kbHook != default;
+    internal bool IsKeyboardHookInstalled => _kbHookThread.IsRunning;
 
     private void ReadLockKeyStates()
     {
@@ -187,19 +189,19 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
             wanted = Handle != IntPtr.Zero && !_keyboardHookSuspended;
         }
 
-        if (wanted && _kbHook == default)
+        if (wanted && !_kbHookThread.IsRunning)
         {
             // The lock keys may have changed while there was no hook: no pop-up for that change.
             ReadLockKeyStates();
-            _kbHook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, HINSTANCE.Null, 0);
+            if (!_kbHookThread.Start())
+                return null;
             Log.Instance.Trace($"Keyboard hook installed (Caps Lock / Num Lock pop-ups, Smart Fn Lock).");
             return true;
         }
 
-        if (!wanted && _kbHook != default)
+        if (!wanted && _kbHookThread.IsRunning)
         {
-            PInvoke.UnhookWindowsHookEx(_kbHook);
-            _kbHook = default;
+            _kbHookThread.Stop();
             Log.Instance.Trace($"Keyboard hook removed. [suspended={_keyboardHookSuspended}]");
             return false;
         }
@@ -211,8 +213,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     {
         await _mainThreadDispatcher.DispatchAsync(() =>
         {
-            if (_kbHook != default)
-                PInvoke.UnhookWindowsHookEx(_kbHook);
+            _kbHookThread.Stop();
 
             if (_deviceNotificationHandle != default)
                 PInvoke.UnregisterDeviceNotification(_deviceNotificationHandle);
@@ -224,7 +225,6 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
                 PInvoke.UnregisterPowerSettingNotification(_powerSavingStateChangeNotificationHandle);
 
             // Every handle is cleared, so a second stop doesn't release them again.
-            _kbHook = default;
             _deviceNotificationHandle = default;
             _consoleDisplayStateNotificationHandle = default;
             _lidSwitchStateChangeNotificationHandle = default;
@@ -519,18 +519,27 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
         if (nCode != PInvoke.HC_ACTION)
             return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
 
-        ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
+        // Runs on the hook's own thread: nothing here touches the UI (the lock-key checks are posted to this window),
+        // and nothing may escape (an exception can't pass back through Windows to the hook's caller).
+        try
+        {
+            ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
 
-        _smartFnLockController?.OnKeyboardEvent(wParam.Value, kbStruct);
+            _smartFnLockController?.OnKeyboardEvent(wParam.Value, kbStruct);
 
-        if (wParam.Value != PInvoke.WM_KEYUP)
-            return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
+            if (wParam.Value == PInvoke.WM_KEYUP)
+            {
+                if (kbStruct.vkCode == (ulong)VIRTUAL_KEY.VK_CAPITAL)
+                    PInvoke.PostMessage(new HWND(Handle), WM_APP_CHECK_CAPS, 0, 0);
 
-        if (kbStruct.vkCode == (ulong)VIRTUAL_KEY.VK_CAPITAL)
-            PInvoke.PostMessage(new HWND(Handle), WM_APP_CHECK_CAPS, 0, 0);
-
-        if (kbStruct.vkCode == (ulong)VIRTUAL_KEY.VK_NUMLOCK)
-            PInvoke.PostMessage(new HWND(Handle), WM_APP_CHECK_NUMLOCK, 0, 0);
+                if (kbStruct.vkCode == (ulong)VIRTUAL_KEY.VK_NUMLOCK)
+                    PInvoke.PostMessage(new HWND(Handle), WM_APP_CHECK_NUMLOCK, 0, 0);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Keyboard hook: handling a key failed.", ex);
+        }
 
         return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
     }

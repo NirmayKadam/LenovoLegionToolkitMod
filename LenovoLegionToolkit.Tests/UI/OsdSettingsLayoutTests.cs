@@ -17,10 +17,14 @@ public class OsdSettingsLayoutTests
     private static XDocument Window() => XDocument.Load(Path.Combine(HelpContentTests.FindRepositoryRoot(),
         "LenovoLegionToolkit.WPF", "Windows", "Osd", "OsdSettingsWindow.xaml"));
 
+    // Round F3: the tabs moved to the view the window and the Games page both show; the title stays the window's.
+    private static XDocument View() => XDocument.Load(Path.Combine(HelpContentTests.FindRepositoryRoot(),
+        "LenovoLegionToolkit.WPF", "Controls", "Views", "OsdSettingsView.xaml"));
+
     [Fact]
     public void EveryTab_Scrolls()
     {
-        var tabs = Window().Descendants(Wpf + "TabItem").ToList();
+        var tabs = View().Descendants(Wpf + "TabItem").ToList();
 
         Assert.Equal(4, tabs.Count);
         Assert.All(tabs, tab => Assert.Equal("ScrollViewer", tab.Elements().Single().Name.LocalName));
@@ -29,7 +33,7 @@ public class OsdSettingsLayoutTests
     [Fact]
     public void TheGeneralTab_IsNeverWiderThanTheWindow()
     {
-        var general = Window().Descendants(Wpf + "TabItem").First().Elements().Single();
+        var general = View().Descendants(Wpf + "TabItem").First().Elements().Single();
 
         Assert.Equal("Disabled", (string?)general.Attribute("HorizontalScrollBarVisibility"));
     }

@@ -52,13 +52,37 @@ public class TrayHelper : IDisposable
             notifyIcon.ToolTipWindow = async () => await StatusWindow.CreateAsync();
 
         notifyIcon.ContextMenu = _contextMenu;
-        notifyIcon.OnClick += (_, _) => _bringToForeground();
+        // Round F4: a click opens the quick panel (unless turned off in App behaviour); a double click opens Indra.
+        notifyIcon.OnClick += (_, _) => HandleClick(doubleClick: false);
+        notifyIcon.OnDoubleClick += (_, _) => HandleClick(doubleClick: true);
         _notifyIcon = notifyIcon;
 
         _themeManager.ThemeApplied += ThemeManager_ThemeApplied;
     }
 
     private void ThemeManager_ThemeApplied(object? sender, EventArgs e) => _contextMenu.Resources = App.Current.Resources;
+
+    private void HandleClick(bool doubleClick)
+    {
+        try
+        {
+            switch (QuickPanel.OnClick(IoCContainer.Resolve<Lib.Settings.ApplicationSettings>().Store.TrayClickOpensQuickPanel, doubleClick))
+            {
+                case TrayClickAction.ToggleQuickPanel:
+                    Windows.Utils.QuickPanelWindow.Toggle(_bringToForeground);
+                    break;
+                default:
+                    Windows.Utils.QuickPanelWindow.CloseIfOpen();
+                    _bringToForeground();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Tray click failed; opening Indra.", ex);
+            _bringToForeground();
+        }
+    }
 
     // Raised after a background save of the rules: the menu is changed on the UI thread.
     private void AutomationProcessor_PipelinesChanged(object? sender, List<AutomationPipeline> pipelines) =>

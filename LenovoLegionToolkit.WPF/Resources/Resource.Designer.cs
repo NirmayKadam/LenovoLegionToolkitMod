@@ -2728,7 +2728,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lock the discrete GPU to a specific performance state..
+        ///   Looks up a localized string similar to Lock the GPU to a performance state.
         /// </summary>
         public static string DiscreteGPUControl_PStateLockDescription {
             get {
@@ -2737,7 +2737,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Prevents downclocking and eliminates transition latency, but increases power consumption..
+        ///   Looks up a localized string similar to Prevents downclocking but uses more power.
         /// </summary>
         public static string DiscreteGPUControl_PStateLockInfo {
             get {
@@ -3043,7 +3043,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Make sure that laptop display is on. Lenovo Legion Toolkit can&apos;t load refresh rates for a display that is not on..
+        ///   Looks up a localized string similar to Make sure that laptop display is on. Indra can&apos;t load refresh rates for a display that is not on.
         /// </summary>
         public static string ExcludeRefreshRatesWindow_NoRefreshRatesFound_Message {
             get {
@@ -3404,7 +3404,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Increase the upper limits of the power and temperature adjustment ranges..
+        ///   Looks up a localized string similar to Lower the upper limits of the power and temperature adjustment ranges (0 or a negative number). The firmware&apos;s own maximum can&apos;t be exceeded.
         /// </summary>
         public static string GodModeSettingsWindow_Advanced_MaxOffset_Message {
             get {
@@ -3440,7 +3440,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Decrease the lower bounds of the power and temperature adjustment ranges..
+        ///   Looks up a localized string similar to Raise the lower bounds of the power and temperature adjustment ranges (0 or a positive number). The firmware&apos;s own minimum can&apos;t be undercut.
         /// </summary>
         public static string GodModeSettingsWindow_Advanced_MinOffset_Message {
             get {
@@ -4330,7 +4330,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Keyboard backlight cannot be controlled in here when Lenovo Vantage or its services are running..
+        ///   Looks up a localized string similar to The keyboard backlight cannot be controlled while Lenovo Vantage or its services are running.
         /// </summary>
         public static string Keyboard_VantageEnabledWarning_Message {
             get {
@@ -4339,7 +4339,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lenovo Vantage or its services are running.
+        ///   Looks up a localized string similar to Lenovo Vantage is running.
         /// </summary>
         public static string Keyboard_VantageEnabledWarning_Title {
             get {
@@ -4422,7 +4422,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unknown key – can be added.
+        ///   Looks up a localized string similar to Unknown key that can be added.
         /// </summary>
         public static string KeyDiscovery_UnknownKeyTooltip {
             get {
@@ -8719,7 +8719,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Legion Space may have not been disabled correctly.
+        ///   Looks up a localized string similar to Legion Space may not have been disabled correctly.
         /// </summary>
         public static string SettingsPage_DisableLegionSpace_Error_Message {
             get {
@@ -8755,7 +8755,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Legion Zone may have not been disabled correctly.
+        ///   Looks up a localized string similar to Legion Zone may not have been disabled correctly.
         /// </summary>
         public static string SettingsPage_DisableLegionZone_Error_Message {
             get {
@@ -8791,7 +8791,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lenovo Hotkeys may have not been disabled correctly.
+        ///   Looks up a localized string similar to Lenovo Hotkeys may not have been disabled correctly.
         /// </summary>
         public static string SettingsPage_DisableLenovoHotkeys_Error_Message {
             get {
@@ -8809,8 +8809,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Disable Lenovo Hotkeys and its service without uninstalling it.
-        ///If disabled, this app will handle Fn shortcuts..
+        ///   Looks up a localized string similar to Disable Lenovo Hotkeys and its service without uninstalling it, this app will handle the Fn shortcuts instead.
         /// </summary>
         public static string SettingsPage_DisableLenovoHotkeys_Message {
             get {
@@ -8828,7 +8827,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lenovo Vantage and/or ImController may have not been disabled correctly.
+        ///   Looks up a localized string similar to Lenovo Vantage and/or ImController may not have been disabled correctly.
         /// </summary>
         public static string SettingsPage_DisableVantage_Error_Message {
             get {
@@ -8864,7 +8863,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Legion Space may have not been enabled correctly.
+        ///   Looks up a localized string similar to Legion Space may not have been enabled correctly.
         /// </summary>
         public static string SettingsPage_EnableLegionSpace_Error_Message {
             get {
@@ -8882,7 +8881,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Legion Zone may have not been enabled correctly.
+        ///   Looks up a localized string similar to Legion Zone may not have been enabled correctly.
         /// </summary>
         public static string SettingsPage_EnableLegionZone_Error_Message {
             get {
@@ -8900,7 +8899,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lenovo Hotkeys may have not been enabled correctly.
+        ///   Looks up a localized string similar to Lenovo Hotkeys may not have been enabled correctly.
         /// </summary>
         public static string SettingsPage_EnableLenovoHotkeys_Error_Message {
             get {
@@ -8909,7 +8908,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Couldn&apos;t enable Lenovo Hotkeys Keys.
+        ///   Looks up a localized string similar to Couldn&apos;t enable Lenovo Hotkeys.
         /// </summary>
         public static string SettingsPage_EnableLenovoHotkeys_Error_Title {
             get {
@@ -8936,7 +8935,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Lenovo Vantage and/or ImController may have not been enabled correctly.
+        ///   Looks up a localized string similar to Lenovo Vantage and/or ImController may not have been enabled correctly.
         /// </summary>
         public static string SettingsPage_EnableVantage_Error_Message {
             get {
@@ -8999,7 +8998,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enabling hardware acceleration may cause flickering or black flashes on some hybrid graphics systems, and may prevent the discrete GPU from being turned off..
+        ///   Looks up a localized string similar to Enabling hardware acceleration may prevent the discrete GPU from being turned off.
         /// </summary>
         public static string SettingsPage_HardwareAcceleration_Warning {
             get {
@@ -9242,7 +9241,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Automatically change Windows Power Plan or Windows Power Mode when changing Power Modes..
+        ///   Looks up a localized string similar to Pick which Windows setting LLT switches together with the laptop&apos;s power mode (Fn+Q, the dashboard or an automation): a Windows power plan, a Windows power mode, or nothing.
         /// </summary>
         public static string SettingsPage_PowerModeMapping_Message {
             get {
@@ -9251,7 +9250,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Power Mode Synchronization.
+        ///   Looks up a localized string similar to When the laptop&apos;s power mode changes, also change.
         /// </summary>
         public static string SettingsPage_PowerModeMapping_Title {
             get {
@@ -9542,7 +9541,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select Windows Power Mode to apply when Power Mode changes..
+        ///   Looks up a localized string similar to Choose the Windows power mode (Best power efficiency, Balanced, Best performance) to use with each laptop power mode, separately on the charger and on battery.
         /// </summary>
         public static string SettingsPage_WindowsPowerModes_Message {
             get {
@@ -9560,7 +9559,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select Windows Power Plans to apply when Power Mode changes..
+        ///   Looks up a localized string similar to Choose the Windows power plan to use with each laptop power mode.
         /// </summary>
         public static string SettingsPage_WindowsPowerPlans_Message {
             get {
@@ -11528,7 +11527,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Fan curve: yours for this mode, not applied yet..
+        ///   Looks up a localized string similar to Fan curve: yours for this mode, not applied yet (fan level at each temperature step).
         /// </summary>
         public static string PowerModeDetails_FanUserPending {
             get {
@@ -11537,7 +11536,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Fan curve: the laptop&apos;s built-in curve. Yours for this mode wasn&apos;t kept..
+        ///   Looks up a localized string similar to Fan curve: the laptop&apos;s built-in curve. Yours for this mode wasn&apos;t kept by the firmware (or couldn&apos;t be written), so it isn&apos;t in use.
         /// </summary>
         public static string PowerModeDetails_FanUserNotKept {
             get {
@@ -11753,7 +11752,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Write the curve above to the fans now, without saving it..
+        ///   Looks up a localized string similar to Write the curve above to the fans now, without saving it. Closing the window without saving puts the saved curve back.
         /// </summary>
         public static string FanCurvesWindow_ApplyNow_Tooltip {
             get {
@@ -11762,7 +11761,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Only for the active power mode ({0})..
+        ///   Looks up a localized string similar to Only for the active power mode ({0}). Choose it in the list to try a curve.
         /// </summary>
         public static string FanCurvesWindow_ApplyNow_OnlyActive {
             get {
@@ -11798,7 +11797,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Saved and applied..
+        ///   Looks up a localized string similar to Saved and applied. LLT checks again in a few seconds and will say so here if the firmware puts its own curve back.
         /// </summary>
         public static string FanCurvesWindow_Result_AppliedNow {
             get {
@@ -11807,7 +11806,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Applied to the fans, not saved..
+        ///   Looks up a localized string similar to Applied to the fans, not saved. Save to keep it; closing the window puts the saved curve back.
         /// </summary>
         public static string FanCurvesWindow_Result_Previewed {
             get {
@@ -11834,7 +11833,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to {0}: the firmware put its own curve back a few seconds after it was applied..
+        ///   Looks up a localized string similar to {0}: the firmware put its own curve back a few seconds after it was applied, even after LLT wrote it again.
         /// </summary>
         public static string FanCurvesWindow_Result_RevertedLater {
             get {
@@ -11852,7 +11851,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Turned off for safety: the last time these values were applied, LLT could not confirm they were stable..
+        ///   Looks up a localized string similar to Turned off for safety: the last time these values were applied, LLT could not confirm they were stable (the laptop froze or restarted, or LLT was closed by force). Lower the values, then turn it on ag [rest of string was truncated].
         /// </summary>
         public static string OverclockDiscreteGPUControl_DisabledAfterCrash {
             get {
@@ -11879,7 +11878,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The values were saved but not applied now..
+        ///   Looks up a localized string similar to The values were saved but not applied now (GPU overclock is off, the GPU is asleep, or Lenovo&apos;s own software is running).
         /// </summary>
         public static string OverclockDiscreteGPUSettingsWindow_NotApplied {
             get {
@@ -11933,7 +11932,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to LLT will write the curve shown below to the fans and check twice, a few seconds apart, whether the firmware keeps it. The fans may speed up or slow down for a moment. Afterwards LLT puts the firmware&apos;s curve back unless this curve is turned on for the active mode. Continue?.
+        ///   Looks up a localized string similar to LLT will write the {0} curve (the active mode) to the fans and check about 3 seconds later whether the firmware keeps it. The fans may speed up or slow down for a moment. Afterwards the fans go back t [rest of string was truncated].
         /// </summary>
         public static string FanCurvesWindow_Test_Confirm {
             get {
@@ -12230,7 +12229,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to LLT doesn&apos;t change Windows&apos; power plan or power mode with the power mode. To have it do that, choose a mapping in Settings → Power..
+        ///   Looks up a localized string similar to LLT doesn&apos;t change Windows&apos; power plan or power mode with the power mode. To have it do that, choose a mapping on the Performance page → Power settings.
         /// </summary>
         public static string PowerModeProfiles_WindowsOff_Message {
             get {
@@ -12383,7 +12382,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to With the mapping off, LLT leaves Windows&apos; power plan and power mode as they are when the power mode changes. Settings → Power has the mapping: a Windows power plan per mode, or a Windows power mo[rest of string was truncated].
+        ///   Looks up a localized string similar to With the mapping off, LLT leaves Windows&apos; power plan and power mode as they are when the power mode changes. The Performance page → Power settings has the mapping: a Windows power plan per mode, or a  [rest of string was truncated].
         /// </summary>
         public static string Help_PowerModeProfiles_WindowsOff_What {
             get {
@@ -13121,7 +13120,7 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Settings → Power → Fan curves sets your own curve for the built-in modes. Test now checks once whether this laptop&apos;s firmware keeps a custom curve; Use firmware curve goes back to Lenovo&apos;s. [rest of string was truncated].
+        ///   Looks up a localized string similar to Performance → Fan curves sets your own curve for the built-in modes. Test now checks once whether this laptop&apos;s firmware keeps a custom curve; Use firmware curve goes back to Lenovo&apos;s. A Save or a res [rest of string was truncated].
         /// </summary>
         public static string Tour_FanCurves_Text {
             get {
@@ -16457,6 +16456,1505 @@ namespace LenovoLegionToolkit.WPF.Resources {
         public static string SpecialKey_KeyboardSuffix {
             get {
                 return ResourceManager.GetString("SpecialKey_KeyboardSuffix", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Games.
+        /// </summary>
+        public static string MainWindow_NavigationItem_Games {
+            get {
+                return ResourceManager.GetString("MainWindow_NavigationItem_Games", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Performance.
+        /// </summary>
+        public static string MainWindow_NavigationItem_Performance {
+            get {
+                return ResourceManager.GetString("MainWindow_NavigationItem_Performance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Display.
+        /// </summary>
+        public static string MainWindow_NavigationItem_Display {
+            get {
+                return ResourceManager.GetString("MainWindow_NavigationItem_Display", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Power settings.
+        /// </summary>
+        public static string PerformancePage_PowerSettings {
+            get {
+                return ResourceManager.GetString("PerformancePage_PowerSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Display settings.
+        /// </summary>
+        public static string DisplayPage_DisplaySettings {
+            get {
+                return ResourceManager.GetString("DisplayPage_DisplaySettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Search (Ctrl+K).
+        /// </summary>
+        public static string Search_Placeholder {
+            get {
+                return ResourceManager.GetString("Search_Placeholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing found..
+        /// </summary>
+        public static string Search_NoResults {
+            get {
+                return ResourceManager.GetString("Search_NoResults", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Game Center.
+        /// </summary>
+        public static string GameCenter_Title {
+            get {
+                return ResourceManager.GetString("GameCenter_Title", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Filter games.
+        /// </summary>
+        public static string GameCenter_Filter {
+            get {
+                return ResourceManager.GetString("GameCenter_Filter", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} games.
+        /// </summary>
+        public static string GameCenter_Count {
+            get {
+                return ResourceManager.GetString("GameCenter_Count", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for your games….
+        /// </summary>
+        public static string GameCenter_Loading {
+            get {
+                return ResourceManager.GetString("GameCenter_Loading", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No games found. Games installed with Steam, Epic Games, GOG or listed by Windows show up here..
+        /// </summary>
+        public static string GameCenter_None {
+            get {
+                return ResourceManager.GetString("GameCenter_None", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a game to see its profile and sessions..
+        /// </summary>
+        public static string GameCenter_SelectGame {
+            get {
+                return ResourceManager.GetString("GameCenter_SelectGame", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Play.
+        /// </summary>
+        public static string GameCenter_Play {
+            get {
+                return ResourceManager.GetString("GameCenter_Play", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Starting {0}….
+        /// </summary>
+        public static string GameCenter_Starting {
+            get {
+                return ResourceManager.GetString("GameCenter_Starting", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to This game can&apos;t be started from here..
+        /// </summary>
+        public static string GameCenter_CantStart {
+            get {
+                return ResourceManager.GetString("GameCenter_CantStart", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Game profiles….
+        /// </summary>
+        public static string GameCenter_EditProfiles {
+            get {
+                return ResourceManager.GetString("GameCenter_EditProfiles", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No profile: this game runs with your normal settings (and Game mode, if it&apos;s on)..
+        /// </summary>
+        public static string GameCenter_NoProfile {
+            get {
+                return ResourceManager.GetString("GameCenter_NoProfile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Its profile is turned off..
+        /// </summary>
+        public static string GameCenter_ProfileOff {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileOff", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Its profile changes nothing yet..
+        /// </summary>
+        public static string GameCenter_ProfileNothing {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileNothing", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Power mode: {0}.
+        /// </summary>
+        public static string GameCenter_ProfilePowerMode {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfilePowerMode", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Game-safe mode always.
+        /// </summary>
+        public static string GameCenter_ProfileGameSafe {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileGameSafe", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Closes {0} apps.
+        /// </summary>
+        public static string GameCenter_ProfileCloses {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileCloses", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Eases {0} apps.
+        /// </summary>
+        public static string GameCenter_ProfileEases {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileEases", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Pauses {0} services.
+        /// </summary>
+        public static string GameCenter_ProfilePauses {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfilePauses", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to No sessions recorded yet. Turn on the game session report (Settings → App behaviour) to keep them..
+        /// </summary>
+        public static string GameCenter_NoSessions {
+            get {
+                return ResourceManager.GetString("GameCenter_NoSessions", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sessions, {1} in total.
+        /// </summary>
+        public static string GameCenter_SessionsSummary {
+            get {
+                return ResourceManager.GetString("GameCenter_SessionsSummary", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to played {0}.
+        /// </summary>
+        public static string GameCenter_LastPlayed {
+            get {
+                return ResourceManager.GetString("GameCenter_LastPlayed", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to profile.
+        /// </summary>
+        public static string GameCenter_HasProfile {
+            get {
+                return ResourceManager.GetString("GameCenter_HasProfile", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to today.
+        /// </summary>
+        public static string GameCenter_Today {
+            get {
+                return ResourceManager.GetString("GameCenter_Today", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to yesterday.
+        /// </summary>
+        public static string GameCenter_Yesterday {
+            get {
+                return ResourceManager.GetString("GameCenter_Yesterday", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days ago.
+        /// </summary>
+        public static string GameCenter_DaysAgo {
+            get {
+                return ResourceManager.GetString("GameCenter_DaysAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to {0} weeks ago.
+        /// </summary>
+        public static string GameCenter_WeeksAgo {
+            get {
+                return ResourceManager.GetString("GameCenter_WeeksAgo", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Steam.
+        /// </summary>
+        public static string GameSource_Steam {
+            get {
+                return ResourceManager.GetString("GameSource_Steam", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Epic Games.
+        /// </summary>
+        public static string GameSource_Epic {
+            get {
+                return ResourceManager.GetString("GameSource_Epic", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to GOG.
+        /// </summary>
+        public static string GameSource_Gog {
+            get {
+                return ResourceManager.GetString("GameSource_Gog", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Windows game list.
+        /// </summary>
+        public static string GameSource_Windows {
+            get {
+                return ResourceManager.GetString("GameSource_Windows", resourceCulture);
+            }
+        }
+        /// <summary>
+        ///   Looks up a localized string similar to Indra.
+        /// </summary>
+        public static string GameSource_Indra {
+            get {
+                return ResourceManager.GetString("GameSource_Indra", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Xbox / Microsoft Store.
+        /// </summary>
+        public static string GameSource_Xbox {
+            get {
+                return ResourceManager.GetString("GameSource_Xbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No profile. Play it once (or add it in Game profiles…) so Indra knows its program..
+        /// </summary>
+        public static string GameCenter_NoProfileNeedsExe {
+            get {
+                return ResourceManager.GetString("GameCenter_NoProfileNeedsExe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This program can&apos;t have a profile..
+        /// </summary>
+        public static string GameCenter_CantProfile {
+            get {
+                return ResourceManager.GetString("GameCenter_CantProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create profile.
+        /// </summary>
+        public static string GameCenter_CreateProfile {
+            get {
+                return ResourceManager.GetString("GameCenter_CreateProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profile on.
+        /// </summary>
+        public static string GameCenter_ProfileOn {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Power mode while playing.
+        /// </summary>
+        public static string GameCenter_PowerMode {
+            get {
+                return ResourceManager.GetString("GameCenter_PowerMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Don&apos;t change.
+        /// </summary>
+        public static string GameCenter_PowerModeUnchanged {
+            get {
+                return ResourceManager.GetString("GameCenter_PowerModeUnchanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Game-safe mode always.
+        /// </summary>
+        public static string GameCenter_GameSafe {
+            get {
+                return ResourceManager.GetString("GameCenter_GameSafe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average FPS (accent colour) and 1% low (yellow) of the last sessions, oldest on the left..
+        /// </summary>
+        public static string GameCenter_TrendLegend {
+            get {
+                return ResourceManager.GetString("GameCenter_TrendLegend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compare two sessions.
+        /// </summary>
+        public static string GameCenter_Compare {
+            get {
+                return ResourceManager.GetString("GameCenter_Compare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Play it at least twice with the game session report on to compare sessions..
+        /// </summary>
+        public static string GameCenter_CompareNeedsTwo {
+            get {
+                return ResourceManager.GetString("GameCenter_CompareNeedsTwo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Problems.
+        /// </summary>
+        public static string GameCenter_Problems {
+            get {
+                return ResourceManager.GetString("GameCenter_Problems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No GPU driver errors during this game..
+        /// </summary>
+        public static string GameCenter_NoProblems {
+            get {
+                return ResourceManager.GetString("GameCenter_NoProblems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: GPU driver error{1}.
+        /// </summary>
+        public static string GameCenter_Problem {
+            get {
+                return ResourceManager.GetString("GameCenter_Problem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to better.
+        /// </summary>
+        public static string GameCenter_Better {
+            get {
+                return ResourceManager.GetString("GameCenter_Better", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to worse.
+        /// </summary>
+        public static string GameCenter_Worse {
+            get {
+                return ResourceManager.GetString("GameCenter_Worse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Length.
+        /// </summary>
+        public static string GameCenter_Measure_Duration {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_Duration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average FPS.
+        /// </summary>
+        public static string GameCenter_Measure_AverageFps {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_AverageFps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1% low FPS.
+        /// </summary>
+        public static string GameCenter_Measure_LowFps {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_LowFps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Highest CPU temperature.
+        /// </summary>
+        public static string GameCenter_Measure_MaxCpuTemperature {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_MaxCpuTemperature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Highest GPU temperature.
+        /// </summary>
+        public static string GameCenter_Measure_MaxGpuTemperature {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_MaxGpuTemperature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average GPU clock.
+        /// </summary>
+        public static string GameCenter_Measure_AverageGpuClock {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_AverageGpuClock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Highest GPU power.
+        /// </summary>
+        public static string GameCenter_Measure_MaxGpuPower {
+            get {
+                return ResourceManager.GetString("GameCenter_Measure_MaxGpuPower", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quick panel.
+        /// </summary>
+        public static string QuickPanel_Title {
+            get {
+                return ResourceManager.GetString("QuickPanel_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On-screen display.
+        /// </summary>
+        public static string QuickPanel_ToggleOsd {
+            get {
+                return ResourceManager.GetString("QuickPanel_ToggleOsd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Indra.
+        /// </summary>
+        public static string QuickPanel_OpenIndra {
+            get {
+                return ResourceManager.GetString("QuickPanel_OpenIndra", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPU asleep.
+        /// </summary>
+        public static string QuickPanel_GpuAsleep {
+            get {
+                return ResourceManager.GetString("QuickPanel_GpuAsleep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tray icon opens the quick panel.
+        /// </summary>
+        public static string SettingsPage_TrayQuickPanel_Title {
+            get {
+                return ResourceManager.GetString("SettingsPage_TrayQuickPanel_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A click on the tray icon opens a small panel with the power mode, GPU mode, refresh rate, charge limit and the on-screen display. A double click opens Indra..
+        /// </summary>
+        public static string SettingsPage_TrayQuickPanel_Message {
+            get {
+                return ResourceManager.GetString("SettingsPage_TrayQuickPanel_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A click on Indra&apos;s tray icon opens a small panel next to the clock: power mode, GPU mode, refresh rate, charge limit, the on-screen display, CPU and GPU temperature, and Open Indra. A click elsewhere or Escape closes it..
+        /// </summary>
+        public static string Help_Settings_TrayQuickPanel_What {
+            get {
+                return ResourceManager.GetString("Help_Settings_TrayQuickPanel_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave it on to change the common things without opening Indra. Turn it off if a click on the icon should open Indra straight away (a double click always does)..
+        /// </summary>
+        public static string Help_Settings_TrayQuickPanel_When {
+            get {
+                return ResourceManager.GetString("Help_Settings_TrayQuickPanel_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string History_Title {
+            get {
+                return ResourceManager.GetString("History_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep a history of temperatures and fans.
+        /// </summary>
+        public static string History_Keep_Title {
+            get {
+                return ResourceManager.GetString("History_Keep_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A reading every 30 seconds, kept 30 days, only on this laptop. Shows the charts below and whether the fans work harder than they used to..
+        /// </summary>
+        public static string History_Keep_Message {
+            get {
+                return ResourceManager.GetString("History_Keep_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Indra reads the CPU and GPU temperature, fan speed and load every 30 seconds (the same readings as the Dashboard) and keeps them for 30 days in its own folder. Nothing is sent anywhere..
+        /// </summary>
+        public static string Help_History_Keep_What {
+            get {
+                return ResourceManager.GetString("Help_History_Keep_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn it on to see how hot the laptop gets over a day or a week, and to be told when the fans need more speed than before for the same temperature (often dust)..
+        /// </summary>
+        public static string Help_History_Keep_When {
+            get {
+                return ResourceManager.GetString("Help_History_Keep_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last hour.
+        /// </summary>
+        public static string History_Range_Hour {
+            get {
+                return ResourceManager.GetString("History_Range_Hour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last day.
+        /// </summary>
+        public static string History_Range_Day {
+            get {
+                return ResourceManager.GetString("History_Range_Day", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last week.
+        /// </summary>
+        public static string History_Range_Week {
+            get {
+                return ResourceManager.GetString("History_Range_Week", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU (accent colour) and GPU (yellow) temperature.
+        /// </summary>
+        public static string History_Temperatures {
+            get {
+                return ResourceManager.GetString("History_Temperatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU (accent colour) and GPU (yellow) fan speed.
+        /// </summary>
+        public static string History_Fans {
+            get {
+                return ResourceManager.GetString("History_Fans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What may be slowing it down now.
+        /// </summary>
+        public static string History_Slowdown_Title {
+            get {
+                return ResourceManager.GetString("History_Slowdown_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No reading in the last two minutes..
+        /// </summary>
+        public static string History_Slowdown_NoReading {
+            get {
+                return ResourceManager.GetString("History_Slowdown_NoReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing in the latest reading: temperatures are below the point where the CPU or GPU slows down..
+        /// </summary>
+        public static string History_Slowdown_None {
+            get {
+                return ResourceManager.GetString("History_Slowdown_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The CPU is at {0}: at this temperature it slows down to cool..
+        /// </summary>
+        public static string History_Slowdown_CpuHot {
+            get {
+                return ResourceManager.GetString("History_Slowdown_CpuHot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The GPU is at {0}: at this temperature it lowers its clock..
+        /// </summary>
+        public static string History_Slowdown_GpuHot {
+            get {
+                return ResourceManager.GetString("History_Slowdown_GpuHot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The CPU is fully used: it is the limit for what you&apos;re running..
+        /// </summary>
+        public static string History_Slowdown_CpuBusy {
+            get {
+                return ResourceManager.GetString("History_Slowdown_CpuBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The GPU is fully used: it is the limit for what you&apos;re running (normal in games)..
+        /// </summary>
+        public static string History_Slowdown_GpuBusy {
+            get {
+                return ResourceManager.GetString("History_Slowdown_GpuBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fans compared with the first two weeks.
+        /// </summary>
+        public static string History_Drift_Title {
+            get {
+                return ResourceManager.GetString("History_Drift_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not enough history yet: about {0} more days (two weeks to learn how the fans behave, then a week to compare)..
+        /// </summary>
+        public static string History_Drift_NotReady {
+            get {
+                return ResourceManager.GetString("History_Drift_NotReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The fans need about the same speed for the same temperature as in the first two weeks..
+        /// </summary>
+        public static string History_Drift_Normal {
+            get {
+                return ResourceManager.GetString("History_Drift_Normal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The fans spin about {0}% faster for the same CPU temperature than in the first two weeks. Dust in the vents or fans is a common cause..
+        /// </summary>
+        public static string History_Drift_Higher {
+            get {
+                return ResourceManager.GetString("History_Drift_Higher", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Battery center.
+        /// </summary>
+        public static string BatteryCenter_Title {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Health.
+        /// </summary>
+        public static string BatteryCenter_Health_Title {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Health_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battery doesn&apos;t report its health..
+        /// </summary>
+        public static string BatteryCenter_Health_Unknown {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Health_Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battery holds {0}% of its designed capacity ({1} charge cycles)..
+        /// </summary>
+        public static string BatteryCenter_Health_Now {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Health_Now", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It held {0}% on {1}..
+        /// </summary>
+        public static string BatteryCenter_Health_Since {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Health_Since", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How long it lasts from now.
+        /// </summary>
+        public static string BatteryCenter_Runtime_Title {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Runtime_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not known yet: Indra learns how fast each power mode drains the battery while you use the laptop on battery..
+        /// </summary>
+        public static string BatteryCenter_Runtime_None {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Runtime_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: about {1} (it drew {2:0.0} W on average).
+        /// </summary>
+        public static string BatteryCenter_Runtime_Mode {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Runtime_Mode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: not enough time on battery in this mode yet.
+        /// </summary>
+        public static string BatteryCenter_Runtime_NotYet {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Runtime_NotYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Travel charge.
+        /// </summary>
+        public static string BatteryCenter_Travel_Title {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Charges to 100% once, then the charge limit (conservation mode) comes back by itself..
+        /// </summary>
+        public static string BatteryCenter_Travel_Message {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Charge to 100% once.
+        /// </summary>
+        public static string BatteryCenter_Travel_Start {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string BatteryCenter_Travel_Cancel {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On: conservation mode comes back when the battery is full..
+        /// </summary>
+        public static string BatteryCenter_Travel_Active {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_Active", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battery already charges to 100% (conservation mode is off)..
+        /// </summary>
+        public static string BatteryCenter_Travel_AlreadyFull {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_AlreadyFull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This laptop has no battery modes Indra can switch..
+        /// </summary>
+        public static string BatteryCenter_Travel_NotSupported {
+            get {
+                return ResourceManager.GetString("BatteryCenter_Travel_NotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turns conservation mode off so the battery charges to 100%, and turns it on again when the battery is full, even after a restart. It uses the same switch as the battery mode card..
+        /// </summary>
+        public static string Help_Battery_TravelCharge_What {
+            get {
+                return ResourceManager.GetString("Help_Battery_TravelCharge_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before a trip or a day away from a charger, when you keep conservation mode on the rest of the time..
+        /// </summary>
+        public static string Help_Battery_TravelCharge_When {
+            get {
+                return ResourceManager.GetString("Help_Battery_TravelCharge_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keeping the battery at 100% for a long time wears it faster; travel charge only does it until it&apos;s full once..
+        /// </summary>
+        public static string Help_Battery_TravelCharge_Risk {
+            get {
+                return ResourceManager.GetString("Help_Battery_TravelCharge_Risk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mode compare test.
+        /// </summary>
+        public static string ModeCompare_Title {
+            get {
+                return ResourceManager.GetString("ModeCompare_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loads every CPU core for 2 minutes in each power mode and shows what each one ho....
+        /// </summary>
+        public static string ModeCompare_Message {
+            get {
+                return ResourceManager.GetString("ModeCompare_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start.
+        /// </summary>
+        public static string ModeCompare_Start {
+            get {
+                return ResourceManager.GetString("ModeCompare_Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string ModeCompare_Cancel {
+            get {
+                return ResourceManager.GetString("ModeCompare_Cancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1} of {2}): letting the laptop rest….
+        /// </summary>
+        public static string ModeCompare_Resting {
+            get {
+                return ResourceManager.GetString("ModeCompare_Resting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1} of {2}): CPU load, {3:0}%.
+        /// </summary>
+        public static string ModeCompare_Loading {
+            get {
+                return ResourceManager.GetString("ModeCompare_Loading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Power mode.
+        /// </summary>
+        public static string ModeCompare_Column_Mode {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Mode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU power (sustained).
+        /// </summary>
+        public static string ModeCompare_Column_Watts {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Watts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Highest CPU temperature.
+        /// </summary>
+        public static string ModeCompare_Column_Temperature {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Temperature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU clock (sustained).
+        /// </summary>
+        public static string ModeCompare_Column_Clock {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Clock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Highest fan speed.
+        /// </summary>
+        public static string ModeCompare_Column_Fan {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Fan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result.
+        /// </summary>
+        public static string ModeCompare_Column_Result {
+            get {
+                return ResourceManager.GetString("ModeCompare_Column_Result", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ModeCompare_Stop_Completed {
+            get {
+                return ResourceManager.GetString("ModeCompare_Stop_Completed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: the CPU reached 95 °C..
+        /// </summary>
+        public static string ModeCompare_Stop_TooHot {
+            get {
+                return ResourceManager.GetString("ModeCompare_Stop_TooHot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: the laptop went on battery..
+        /// </summary>
+        public static string ModeCompare_Stop_OnBattery {
+            get {
+                return ResourceManager.GetString("ModeCompare_Stop_OnBattery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancelled..
+        /// </summary>
+        public static string ModeCompare_Stop_Cancelled {
+            get {
+                return ResourceManager.GetString("ModeCompare_Stop_Cancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopped: the power mode couldn&apos;t be set..
+        /// </summary>
+        public static string ModeCompare_Stop_Failed {
+            get {
+                return ResourceManager.GetString("ModeCompare_Stop_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect the charger to run the test..
+        /// </summary>
+        public static string ModeCompare_NeedsCharger {
+            get {
+                return ResourceManager.GetString("ModeCompare_NeedsCharger", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A test is already running..
+        /// </summary>
+        public static string ModeCompare_AlreadyRunning {
+            get {
+                return ResourceManager.GetString("ModeCompare_AlreadyRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done. Your power mode was set again..
+        /// </summary>
+        public static string ModeCompare_Done {
+            get {
+                return ResourceManager.GetString("ModeCompare_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your power mode was set again..
+        /// </summary>
+        public static string ModeCompare_ModePutBack {
+            get {
+                return ResourceManager.GetString("ModeCompare_ModePutBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Runs the same heavy CPU load in each power mode, one after another, and shows a ....
+        /// </summary>
+        public static string Help_ModeCompare_What {
+            get {
+                return ResourceManager.GetString("Help_ModeCompare_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To see what each power mode really gives on this laptop, for example whether Per....
+        /// </summary>
+        public static string Help_ModeCompare_When {
+            get {
+                return ResourceManager.GetString("Help_ModeCompare_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The CPU runs at full load and gets hot, and the fans get loud; this is the same ....
+        /// </summary>
+        public static string Help_ModeCompare_Risk {
+            get {
+                return ResourceManager.GetString("Help_ModeCompare_Risk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready-made….
+        /// </summary>
+        public static string AutomationRecipes_Button {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Button", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a ready-made automation to the list. You can check and change it before pres....
+        /// </summary>
+        public static string AutomationRecipes_Button_ToolTip {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Button_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Travel.
+        /// </summary>
+        public static string AutomationRecipes_Travel {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Travel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Charger unplugged: Quiet mode and a low refresh rate. Plugged in: Balance mode a....
+        /// </summary>
+        public static string AutomationRecipes_Travel_Description {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Travel_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quiet night.
+        /// </summary>
+        public static string AutomationRecipes_QuietNight {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_QuietNight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From 22:00 to 07:00: Quiet mode. At 07:00: Balance mode..
+        /// </summary>
+        public static string AutomationRecipes_QuietNight_Description {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_QuietNight_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gaming.
+        /// </summary>
+        public static string AutomationRecipes_Gaming {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Gaming", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A game starts: Performance mode and the highest refresh rate. Games stop: Balanc....
+        /// </summary>
+        public static string AutomationRecipes_Gaming_Description {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Gaming_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Battery saver.
+        /// </summary>
+        public static string AutomationRecipes_BatterySaver {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_BatterySaver", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Battery below 30%: integrated GPU only, a low refresh rate and Quiet mode..
+        /// </summary>
+        public static string AutomationRecipes_BatterySaver_Description {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_BatterySaver_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Added at the top of the list, not saved yet. Check the steps, then press Save..
+        /// </summary>
+        public static string AutomationRecipes_Added {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Added", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This laptop doesn&apos;t support the steps of this automation..
+        /// </summary>
+        public static string AutomationRecipes_NotSupported {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_NotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You already have an automation for: {0}. Only one is allowed for each of these, ....
+        /// </summary>
+        public static string AutomationRecipes_Conflict {
+            get {
+                return ResourceManager.GetString("AutomationRecipes_Conflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prioritise this game&apos;s network traffic.
+        /// </summary>
+        public static string GameCenter_NetworkPriority {
+            get {
+                return ResourceManager.GetString("GameCenter_NetworkPriority", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Limit upload of these programs.
+        /// </summary>
+        public static string GameCenter_NetworkLimitApps {
+            get {
+                return ResourceManager.GetString("GameCenter_NetworkLimitApps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Program file names, separated by commas, for example OneDrive, Dropbox. Their up....
+        /// </summary>
+        public static string GameCenter_NetworkLimitApps_ToolTip {
+            get {
+                return ResourceManager.GetString("GameCenter_NetworkLimitApps_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Upload limit (Mbit/s).
+        /// </summary>
+        public static string GameCenter_NetworkLimitMbps {
+            get {
+                return ResourceManager.GetString("GameCenter_NetworkLimitMbps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses Windows&apos; own network priority rules; nothing is added to the game. It ....
+        /// </summary>
+        public static string GameCenter_NetworkNote {
+            get {
+                return ResourceManager.GetString("GameCenter_NetworkNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to While this game runs, Windows QoS policies (the same as New-NetQosPolicy) mark t....
+        /// </summary>
+        public static string Help_GameCenter_NetworkPriority_What {
+            get {
+                return ResourceManager.GetString("Help_GameCenter_NetworkPriority_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When your game lags while something else uploads (cloud sync, a stream, a launch....
+        /// </summary>
+        public static string Help_GameCenter_NetworkPriority_When {
+            get {
+                return ResourceManager.GetString("Help_GameCenter_NetworkPriority_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low. The policies live only in Windows&apos; active store: they are removed when....
+        /// </summary>
+        public static string Help_GameCenter_NetworkPriority_Risk {
+            get {
+                return ResourceManager.GetString("Help_GameCenter_NetworkPriority_Risk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to network priority.
+        /// </summary>
+        public static string GameCenter_ProfileNetworkPriority {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileNetworkPriority", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to limits upload of {0}.
+        /// </summary>
+        public static string GameCenter_ProfileLimitsUpload {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileLimitsUpload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to While a game runs.
+        /// </summary>
+        public static string GamingPause_Title {
+            get {
+                return ResourceManager.GetString("GamingPause_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Indra&apos;s optional parts to pause while you play. They start again when the l....
+        /// </summary>
+        public static string GamingPause_Message {
+            get {
+                return ResourceManager.GetString("GamingPause_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to HWiNFO integration.
+        /// </summary>
+        public static string GamingPause_HWiNFO {
+            get {
+                return ResourceManager.GetString("GamingPause_HWiNFO", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sensor history.
+        /// </summary>
+        public static string GamingPause_History {
+            get {
+                return ResourceManager.GetString("GamingPause_History", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paused while you play: {0}. They start again when the game ends. Change this on ....
+        /// </summary>
+        public static string GamingPause_Notice {
+            get {
+                return ResourceManager.GetString("GamingPause_Notice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stops the parts of Indra you tick when a game starts, and starts them again when....
+        /// </summary>
+        public static string Help_GamingPause_What {
+            get {
+                return ResourceManager.GetString("Help_GamingPause_What", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When you want Indra to use as little as possible while you play. Untick a part i....
+        /// </summary>
+        public static string Help_GamingPause_When {
+            get {
+                return ResourceManager.GetString("Help_GamingPause_When", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None: nothing is written to the hardware or saved. While paused, HWiNFO doesn&apos;t show Indra&apos;s fan and battery values and the history has a gap. If Indra closes during a game, everything starts again as [rest of string was truncated].
+        /// </summary>
+        public static string Help_GamingPause_Risk {
+            get {
+                return ResourceManager.GetString("Help_GamingPause_Risk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep Indra&apos;s extras running.
+        /// </summary>
+        public static string GameCenter_KeepExtras {
+            get {
+                return ResourceManager.GetString("GameCenter_KeepExtras", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to While this game runs, the HWiNFO integration and the sensor history keep running....
+        /// </summary>
+        public static string GameCenter_KeepExtras_ToolTip {
+            get {
+                return ResourceManager.GetString("GameCenter_KeepExtras_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installed.
+        /// </summary>
+        public static string GameCenter_ShowInstalled {
+            get {
+                return ResourceManager.GetString("GameCenter_ShowInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        public static string GameCenter_ShowAll {
+            get {
+                return ResourceManager.GetString("GameCenter_ShowAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not installed.
+        /// </summary>
+        public static string GameCenter_NotInstalled {
+            get {
+                return ResourceManager.GetString("GameCenter_NotInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This game isn&apos;t installed now; its profile applies when it&apos;s installed....
+        /// </summary>
+        public static string GameCenter_ProfileWhenInstalled {
+            get {
+                return ResourceManager.GetString("GameCenter_ProfileWhenInstalled", resourceCulture);
             }
         }
     }

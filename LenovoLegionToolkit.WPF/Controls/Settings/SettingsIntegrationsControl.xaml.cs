@@ -52,6 +52,8 @@ public partial class SettingsIntegrationsControl
         _integrationsSettings.SynchronizeStore();
 
         await UiErrors.RunAsync("Starting or stopping the HWiNFO integration", _hwinfoIntegration.StartStopIfNeededAsync);
+        // The gaming pause watches for games only while something could be paused (30 Nov).
+        await UiErrors.RunAsync("Updating the gaming pause", () => Task.Run(IoCContainer.Resolve<Lib.GameProfiles.GamingPauseController>().ApplyAsync));
     }
 
     private async void CLIInterfaceToggle_Click(object sender, RoutedEventArgs e)

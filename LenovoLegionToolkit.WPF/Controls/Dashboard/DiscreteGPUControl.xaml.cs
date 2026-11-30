@@ -10,6 +10,7 @@ using LenovoLegionToolkit.Lib.Listeners;
 using LenovoLegionToolkit.Lib.Utils;
 using LenovoLegionToolkit.WPF.Extensions;
 using LenovoLegionToolkit.WPF.Resources;
+using LenovoLegionToolkit.WPF.Utils;
 using LenovoLegionToolkit.WPF.Windows.Dashboard;
 
 namespace LenovoLegionToolkit.WPF.Controls.Dashboard;
@@ -27,6 +28,25 @@ public partial class DiscreteGPUControl
         this.WhileLoaded(() => _nativeWindowsMessageListener.Changed += NativeWindowsMessageListener_Changed, () => _nativeWindowsMessageListener.Changed -= NativeWindowsMessageListener_Changed);
 
         IsVisibleChanged += DiscreteGPUControl_IsVisibleChanged;
+
+        // Minimizing kept the hold (only a refresh checked for it): let go when the window is minimized or hidden, and
+        // hold again (through a refresh) when it's back on screen (30 Nov).
+        OnScreen.Track(this, SyncWithScreen);
+    }
+
+    private bool _wasOnScreen;
+
+    private void SyncWithScreen()
+    {
+        var onScreen = OnScreen.Is(this);
+        if (onScreen == _wasOnScreen)
+            return;
+
+        _wasOnScreen = onScreen;
+        if (onScreen)
+            _ = RefreshAsync();
+        else
+            _gpuController.Release(this);
     }
 
     protected override void OnFinishedLoading() { }

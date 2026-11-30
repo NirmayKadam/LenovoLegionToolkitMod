@@ -62,6 +62,13 @@ public partial class BatteryPage
             {
                 try
                 {
+                    // Minimized still counts as visible to WPF: nothing is read while nobody can see the page.
+                    if (!Motion.IsWindowShown)
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(2), token);
+                        continue;
+                    }
+
                     if (!Battery.TryGetBatteryInformation(out var batteryInfo))
                     {
                         Log.Instance.Trace($"Battery not present, stopping refresh.");

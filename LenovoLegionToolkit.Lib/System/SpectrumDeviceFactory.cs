@@ -20,6 +20,15 @@ public class SpectrumDeviceFactory : IDisposable
         _cachedHandle = null;
     }
 
+    /// <summary>How long "no Spectrum keyboard" is remembered.</summary>
+    internal static readonly TimeSpan NoneFoundMemory = TimeSpan.FromMinutes(5);
+
+    private long? _noneFoundAtMs;
+
+    /// <summary>Whether to scan for the keyboard again: never scanned, it was found before, or the last "none" is old.</summary>
+    internal static bool ShouldSearchAgain(long? noneFoundAtMs, long nowMs) =>
+        noneFoundAtMs is not { } at || nowMs - at >= (long)NoneFoundMemory.TotalMilliseconds;
+
     public async Task<SafeFileHandle?> GetHandleAsync()
     {
         if (ForceDisable)
@@ -52,6 +61,12 @@ public class SpectrumDeviceFactory : IDisposable
             _cachedHandle?.Dispose();
             _cachedHandle = null;
 
+            // None was found a moment ago: the built-in keyboard doesn't appear later, so the HID scan isn't repeated
+            // for every caller at start-up (it ran twice in a row on a laptop without one, 30 Nov).
+            var now = Environment.TickCount64;
+            if (!ShouldSearchAgain(_noneFoundAtMs, now))
+                return null;
+
             _cachedHandle = await Task.Run(async () =>
             {
                 var candidates = await Devices.GetSpectrumRGBKeyboardsAsync(true).ConfigureAwait(false);
@@ -77,6 +92,7 @@ public class SpectrumDeviceFactory : IDisposable
                 return null;
             }).ConfigureAwait(false);
 
+            _noneFoundAtMs = _cachedHandle is null ? Environment.TickCount64 : null;
             return _cachedHandle;
         }
     }

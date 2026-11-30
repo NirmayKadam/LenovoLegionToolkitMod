@@ -23,10 +23,10 @@ public partial class SettingsPage
     private SettingsAppBehaviorControl? _appBehaviorControl;
     private SettingsSoftwareControlControl? _softwareControlControl;
     private SettingsSpecialKeyControl? _specialKeyControl;
-    private SettingsDisplayControl? _displayControl;
     private SettingsUpdateControl? _updateControl;
-    private SettingsPowerControl? _powerControl;
     private SettingsIntegrationsControl? _integrationsControl;
+
+    // Round F1: Power and Display have their own pages now (Performance, Display); Settings keeps the app's own settings.
 
     private const double CompactNavThreshold = 560;
     private const double CompactNavWidth = 48;
@@ -80,9 +80,7 @@ public partial class SettingsPage
             _appBehaviorControl = new SettingsAppBehaviorControl();
             _softwareControlControl = new SettingsSoftwareControlControl();
             _specialKeyControl = new SettingsSpecialKeyControl();
-            _displayControl = new SettingsDisplayControl();
             _updateControl = new SettingsUpdateControl();
-            _powerControl = new SettingsPowerControl();
             _integrationsControl = new SettingsIntegrationsControl();
 
             _softwareControlControl.FnKeysStatusChanged += SoftwareControl_FnKeysStatusChanged;
@@ -101,8 +99,6 @@ public partial class SettingsPage
         {
             new() { Key = "AppBehavior", Title = WPF.Resources.Resource.SettingsPage_Category_AppBehavior, Icon = SymbolRegular.Apps24 },
             new() { Key = "Appearance", Title = WPF.Resources.Resource.SettingsPage_Category_Appearance, Icon = SymbolRegular.PaintBrush24 },
-            new() { Key = "Power", Title = WPF.Resources.Resource.SettingsPage_Category_Power, Icon = SymbolRegular.Battery024 },
-            new() { Key = "Display", Title = WPF.Resources.Resource.SettingsPage_Category_Display, Icon = SymbolRegular.Desktop24 },
             new() { Key = "SmartKeys", Title = WPF.Resources.Resource.SettingsPage_Category_SmartKeys, Icon = SymbolRegular.Keyboard24 },
             new() { Key = "SoftwareControl", Title = WPF.Resources.Resource.SettingsPage_Category_SoftwareControl, Icon = SymbolRegular.ShieldTask24 },
             new() { Key = "Updates", Title = WPF.Resources.Resource.SettingsPage_Category_Updates, Icon = SymbolRegular.ArrowSync24 },
@@ -148,9 +144,7 @@ public partial class SettingsPage
             "AppBehavior" => _appBehaviorControl,
             "SoftwareControl" => _softwareControlControl,
             "SmartKeys" => _specialKeyControl,
-            "Display" => _displayControl,
             "Updates" => _updateControl,
-            "Power" => _powerControl,
             "Integrations" => _integrationsControl,
             _ => null
         };
@@ -191,14 +185,8 @@ public partial class SettingsPage
                 case "SmartKeys":
                     if (_specialKeyControl is not null) await _specialKeyControl.RefreshAsync();
                     break;
-                case "Display":
-                    if (_displayControl is not null) await _displayControl.RefreshAsync();
-                    break;
                 case "Updates":
                     if (_updateControl is not null) await _updateControl.RefreshAsync();
-                    break;
-                case "Power":
-                    if (_powerControl is not null) await _powerControl.RefreshAsync();
                     break;
                 case "Integrations":
                     if (_integrationsControl is not null) await _integrationsControl.RefreshAsync();

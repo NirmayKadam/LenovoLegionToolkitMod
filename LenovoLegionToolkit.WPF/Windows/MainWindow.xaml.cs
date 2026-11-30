@@ -89,6 +89,12 @@ public partial class MainWindow
 
         UpdateThemeToggle();
 
+        // Search (Round F1): only places this laptop has; Ctrl+K puts the cursor in the box.
+        _search.IsAvailable = entry => HasPage(entry.PageTag);
+        _search.DescribeWhere = DescribeSearchEntry;
+        _search.Chosen += (_, entry) => NavigateTo(entry.PageTag, entry.SettingsTab);
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
+
         var version = Assembly.GetEntryAssembly()?.GetName().Version;
 #if DEBUG
         _title.Text += Debugger.IsAttached ? " [DEBUGGER ATTACHED]" : " [DEBUG]";
@@ -994,12 +1000,32 @@ public partial class MainWindow
             ? string.Format(Resource.MainWindow_NavigationItem_HealthAttention, health.AttentionCount)
             : Resource.MainWindow_NavigationItem_Health;
 
+    private CustomNavigationItem? NavigationItemFor(string pageTag) =>
+        _navigationStore.Items.Concat(_navigationStore.Footer)
+            .OfType<CustomNavigationItem>()
+            .FirstOrDefault(item => item.PageTag == pageTag);
+
+    private bool HasPage(string pageTag) => NavigationItemFor(pageTag) is not null;
+
+    /// <summary>The second line of a search result: the page, and for Settings the section.</summary>
+    private string DescribeSearchEntry(SearchEntry entry)
+    {
+        var page = NavigationItemFor(entry.PageTag)?.Content as string ?? entry.PageTag;
+        return entry.SettingsTab is { } tab ? $"{page} › {SearchIndex.SettingsSectionTitle(tab) ?? tab}" : page;
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            _search.FocusBox();
+            e.Handled = true;
+        }
+    }
+
     public bool NavigateTo(string pageTag, string? settingsTab = null)
     {
-        var exists = _navigationStore.Items.Concat(_navigationStore.Footer)
-            .OfType<CustomNavigationItem>()
-            .Any(item => item.PageTag == pageTag);
-        if (!exists)
+        if (!HasPage(pageTag))
             return false;
 
         if (settingsTab is not null)

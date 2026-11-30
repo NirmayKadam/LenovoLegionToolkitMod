@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.ServiceProcess;
+using System.Runtime.InteropServices;
 using System.Threading;
+using Windows.Win32;
+using Windows.Win32.System.Services;
 
 namespace LenovoLegionToolkit.Lib.Utils;
 
@@ -20,7 +22,8 @@ public sealed class AntiCheatMonitor : IDisposable
     /// <summary>Riot Vanguard, Easy Anti-Cheat (classic and Epic Online Services), BattlEye.</summary>
     public static readonly IReadOnlyList<string> WatchedServices = ["vgc", "EasyAntiCheat", "EasyAntiCheat_EOS", "BEService"];
 
-    private readonly Func<string, bool> _isServiceRunning;
+    /// <summary>A service's state: true running, false stopped, null not installed.</summary>
+    private readonly Func<string, bool?> _serviceState;
     private readonly object _lock = new();
     private Timer? _timer;
 
@@ -41,9 +44,12 @@ public sealed class AntiCheatMonitor : IDisposable
     /// <summary>Raised on a change, with the new state. Raised on a background thread.</summary>
     public event EventHandler<bool>? ProtectedGameChanged;
 
-    public AntiCheatMonitor() : this(IsServiceRunning) { }
+    public AntiCheatMonitor() : this(ServiceState) { }
 
-    internal AntiCheatMonitor(Func<string, bool> isServiceRunning) => _isServiceRunning = isServiceRunning;
+    internal AntiCheatMonitor(Func<string, bool> isServiceRunning) : this(name => (bool?)isServiceRunning(name)) { }
+
+    /// <summary>For tests: the service states (null = not installed).</summary>
+    internal AntiCheatMonitor(Func<string, bool?> serviceState) => _serviceState = serviceState;
 
     public void Start(TimeSpan interval)
     {
@@ -136,7 +142,7 @@ public sealed class AntiCheatMonitor : IDisposable
     {
         try
         {
-            return _isServiceRunning(name);
+            return _serviceState(name) == true;
         }
         catch
         {
@@ -144,17 +150,28 @@ public sealed class AntiCheatMonitor : IDisposable
         }
     }
 
-    private static bool IsServiceRunning(string name)
+    private const int ERROR_SERVICE_DOES_NOT_EXIST = 1060;
+
+    /// <summary>
+    /// Running (or starting), stopped, or null when the service isn't installed. Asks the Service Control Manager
+    /// directly (30 Nov): <c>ServiceController.Status</c> threw for a service that isn't installed, so a laptop without
+    /// BattlEye threw and caught an exception every second, about 86 000 a day. A missing service is now an error code,
+    /// and every service is still checked every second (Easy Anti-Cheat installs its service on a game's first launch).
+    /// </summary>
+    private static bool? ServiceState(string name)
     {
-        try
-        {
-            using var service = new ServiceController(name);
-            return service.Status is ServiceControllerStatus.Running or ServiceControllerStatus.StartPending;
-        }
-        catch (InvalidOperationException)
-        {
-            return false; // not installed
-        }
+        using var manager = PInvoke.OpenSCManager(null as string, null, PInvoke.SC_MANAGER_CONNECT);
+        if (manager.IsInvalid)
+            return false;
+
+        using var service = PInvoke.OpenService(manager, name, PInvoke.SERVICE_QUERY_STATUS);
+        if (service.IsInvalid)
+            return Marshal.GetLastWin32Error() == ERROR_SERVICE_DOES_NOT_EXIST ? null : false;
+
+        if (!PInvoke.QueryServiceStatus(service, out var status))
+            return false;
+
+        return status.dwCurrentState is SERVICE_STATUS_CURRENT_STATE.SERVICE_RUNNING or SERVICE_STATUS_CURRENT_STATE.SERVICE_START_PENDING;
     }
 
     public void Dispose() => Stop();

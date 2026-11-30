@@ -98,13 +98,20 @@ public abstract class AbstractComboBoxFeatureCardControl<T> : AbstractRefreshing
         _ => value.ToString() ?? throw new InvalidOperationException("Unsupported type")
     };
 
+    /// <summary>
+    /// Reads the list and the current value on a worker thread (Round F0). For features whose reads are slow and safe off
+    /// the UI thread (the display's modes: up to 1.5 s on the window's thread while the PC was busy); off by default.
+    /// </summary>
+    protected virtual bool ReadsOffTheUiThread => false;
+
     protected override async Task OnRefreshAsync()
     {
         if (!await Feature.IsSupportedAsync())
             throw new NotSupportedException();
 
-        var items = await Feature.GetAllStatesAsync();
-        var selectedItem = await Feature.GetStateAsync();
+        var (items, selectedItem) = ReadsOffTheUiThread
+            ? await Task.Run(async () => (await Feature.GetAllStatesAsync(), await Feature.GetStateAsync()))
+            : (await Feature.GetAllStatesAsync(), await Feature.GetStateAsync());
 
         _comboBox.SetItems(items, selectedItem, ComboBoxItemDisplayName);
         _comboBox.IsEnabled = items.Length != 0;

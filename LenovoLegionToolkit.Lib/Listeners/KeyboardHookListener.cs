@@ -7,6 +7,7 @@ using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
 using Windows.Win32.UI.WindowsAndMessaging;
+using LenovoLegionToolkit.Lib.System;
 using LenovoLegionToolkit.Lib.Utils;
 
 namespace LenovoLegionToolkit.Lib.Listeners;
@@ -21,7 +22,8 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
     private readonly IMainThreadDispatcher _mainThreadDispatcher;
     private readonly HOOKPROC _hookProc;
 
-    private HHOOK _hook;
+    // On a thread of its own (30 Nov): on the UI thread, a busy UI delayed every key press on the PC.
+    private readonly LowLevelHookThread _hookThread;
     private uint _downKeyboardKeyVk;
 
     public Func<KeyboardKey, Task<bool>>? CustomKeyHandler { get; set; }
@@ -36,6 +38,7 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
     {
         _mainThreadDispatcher = mainThreadDispatcher;
         _hookProc = HookProc;
+        _hookThread = new LowLevelHookThread(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _hookProc, "Keyboard hook (extra keys)");
     }
 
     public Task StartAsync() => _mainThreadDispatcher.DispatchAsync(() =>
@@ -49,10 +52,8 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
             Parent = new IntPtr(-3)
         });
 
-        _hook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _hookProc, HINSTANCE.Null, 0);
-
-        if (_hook.IsNull)
-            Log.Instance.Trace($"Failed to install keyboard hook. [error={Marshal.GetLastWin32Error()}]");
+        if (!_hookThread.Start())
+            Log.Instance.Trace($"Failed to install keyboard hook.");
 
         return Task.CompletedTask;
     });
@@ -60,10 +61,7 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
     /// <summary>Removes the hook and closes the window (it used to only let go of the window, which stayed open).</summary>
     public Task StopAsync() => _mainThreadDispatcher.DispatchAsync(() =>
     {
-        if (!_hook.IsNull)
-            PInvoke.UnhookWindowsHookEx(_hook);
-
-        _hook = HHOOK.Null;
+        _hookThread.Stop();
 
         if (Handle != IntPtr.Zero)
             DestroyHandle();
@@ -72,44 +70,56 @@ public class KeyboardHookListener : NativeWindow, IListener<KeyboardHookListener
     });
 
     /// <summary>Whether the low-level keyboard hook is installed right now.</summary>
-    public bool IsHookInstalled => !_hook.IsNull;
+    public bool IsHookInstalled => _hookThread.IsRunning;
 
     private unsafe LRESULT HookProc(int nCode, WPARAM wParam, LPARAM lParam)
     {
         if (nCode != PInvoke.HC_ACTION)
             return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
 
-        ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
-
-        var consumerControlKey = GetConsumerControlKey(kbStruct.vkCode);
-
-        if (consumerControlKey is { } cck && SuppressConsumerControlKey is not null && SuppressConsumerControlKey(cck))
-            return new LRESULT(1);
-
-        var keyboardKey = GetKeyboardKey(kbStruct.vkCode);
-
-        if (keyboardKey is { } kk)
+        // Runs on the hook's own thread. Only the "block this key?" decision is made here (Windows needs it now); the
+        // event and the key's action are posted to the UI thread, as they ran there before. Nothing may escape: an
+        // exception can't pass back through Windows to the hook's caller.
+        try
         {
-            var suppress = SuppressKeyboardKey is not null && SuppressKeyboardKey(kk);
+            ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
 
-            if (wParam.Value == PInvoke.WM_KEYUP)
-            {
-                if (_downKeyboardKeyVk == kbStruct.vkCode)
-                    _downKeyboardKeyVk = 0;
-            }
-            else if (wParam.Value == PInvoke.WM_KEYDOWN && _downKeyboardKeyVk != kbStruct.vkCode)
-            {
-                _downKeyboardKeyVk = kbStruct.vkCode;
+            var consumerControlKey = GetConsumerControlKey(kbStruct.vkCode);
 
-                Log.Instance.Trace($"Keyboard key detected. [key={kk}, suppress={suppress}]");
-
-                Changed?.Invoke(this, new(kk));
-
-                _ = HandleAsync(kk);
-            }
-
-            if (suppress)
+            if (consumerControlKey is { } cck && SuppressConsumerControlKey is not null && SuppressConsumerControlKey(cck))
                 return new LRESULT(1);
+
+            var keyboardKey = GetKeyboardKey(kbStruct.vkCode);
+
+            if (keyboardKey is { } kk)
+            {
+                var suppress = SuppressKeyboardKey is not null && SuppressKeyboardKey(kk);
+
+                if (wParam.Value == PInvoke.WM_KEYUP)
+                {
+                    if (_downKeyboardKeyVk == kbStruct.vkCode)
+                        _downKeyboardKeyVk = 0;
+                }
+                else if (wParam.Value == PInvoke.WM_KEYDOWN && _downKeyboardKeyVk != kbStruct.vkCode)
+                {
+                    _downKeyboardKeyVk = kbStruct.vkCode;
+
+                    Log.Instance.Trace($"Keyboard key detected. [key={kk}, suppress={suppress}]");
+
+                    _ = _mainThreadDispatcher.DispatchAsync(() =>
+                    {
+                        Changed?.Invoke(this, new(kk));
+                        return HandleAsync(kk);
+                    });
+                }
+
+                if (suppress)
+                    return new LRESULT(1);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Keyboard hook: handling a key failed.", ex);
         }
 
         return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);

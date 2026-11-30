@@ -10,6 +10,7 @@ using LenovoLegionToolkit.Lib.Automation.Pipeline;
 using LenovoLegionToolkit.Lib.Automation.Pipeline.Triggers;
 using LenovoLegionToolkit.Lib.Automation.Steps;
 using LenovoLegionToolkit.Lib.Extensions;
+using LenovoLegionToolkit.Lib.Features;
 using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.Lib.Utils;
 using LenovoLegionToolkit.WPF.Controls.Automation;
@@ -70,6 +71,79 @@ public partial class AutomationPage
     private async void NewManualPipelineButton_Click(object sender, RoutedEventArgs e)
     {
         await AddManualPipelineAsync();
+    }
+
+    /// <summary>Round F8: the ready-made automations, as a menu under the button.</summary>
+    private void RecipesButton_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = _recipesButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var recipe in Enum.GetValues<AutomationRecipe>())
+        {
+            var item = new MenuItem { Header = AutomationRecipeText.Name(recipe), ToolTip = AutomationRecipeText.Description(recipe) };
+            item.Click += async (_, _) => await AddRecipeAsync(recipe);
+            menu.Items.Add(item);
+        }
+
+        menu.IsOpen = true;
+    }
+
+    /// <summary>
+    /// Adds a recipe's automations at the top of the list, not saved: Save and Revert appear, so the user checks them first.
+    /// Not added when one of its triggers already has an automation (only one is allowed per such trigger).
+    /// </summary>
+    private async Task AddRecipeAsync(AutomationRecipe recipe)
+    {
+        try
+        {
+            var (low, high) = await GetRefreshRatesAsync();
+            var pipelines = AutomationRecipes.Build(recipe, AutomationRecipeText.Name(recipe), low, high,
+                step => _supportedAutomationSteps.Any(s => s.GetType() == step.GetType()),
+                TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow));
+
+            if (pipelines.Count == 0)
+            {
+                await SnackbarHelper.ShowAsync(AutomationRecipeText.Name(recipe), Resource.AutomationRecipes_NotSupported, SnackbarType.Warning);
+                return;
+            }
+
+            var conflicts = AutomationRecipes.Conflicts(CurrentPipelines(), pipelines);
+            if (conflicts.Count > 0)
+            {
+                await MessageBoxHelper.ShowAsync(this, AutomationRecipeText.Name(recipe),
+                    string.Format(Resource.AutomationRecipes_Conflict, string.Join(", ", conflicts.Select(t => t.DisplayName))));
+                return;
+            }
+
+            foreach (var pipeline in pipelines.Reverse())
+                _automaticPipelinesStackPanel.Children.Insert(0, GenerateControl(pipeline, _automaticPipelinesStackPanel));
+
+            _noAutomaticActionsText.Visibility = Visibility.Collapsed;
+            _scrollViewer.ScrollToTop();
+            PipelinesChanged();
+            await SnackbarHelper.ShowAsync(AutomationRecipeText.Name(recipe), Resource.AutomationRecipes_Added, SnackbarType.Info);
+        }
+        catch (Exception ex)
+        {
+            UiErrors.Report("Adding a ready-made automation", ex);
+        }
+    }
+
+    private static async Task<(RefreshRate? Low, RefreshRate? High)> GetRefreshRatesAsync()
+    {
+        try
+        {
+            var feature = IoCContainer.Resolve<RefreshRateFeature>();
+            if (!await feature.IsSupportedAsync())
+                return (null, null);
+
+            var rates = await feature.GetAllStatesAsync();
+            return (AutomationRecipes.PickLow(rates), AutomationRecipes.PickHigh(rates));
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Ready-made automations: the refresh rates couldn't be read; no refresh rate step is added.", ex);
+            return (null, null);
+        }
     }
 
     private async void SaveButton_Click(object sender, RoutedEventArgs e)

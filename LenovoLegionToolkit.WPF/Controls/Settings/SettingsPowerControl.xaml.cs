@@ -241,15 +241,6 @@ public partial class SettingsPowerControl
         _settings.SynchronizeStore();
     }
 
-    private void FanCurvesButton_Click(object sender, RoutedEventArgs e)
-    {
-        var window = new LenovoLegionToolkit.WPF.Windows.Dashboard.FanCurvesWindow { Owner = Window.GetWindow(this) };
-        window.ShowDialog();
-    }
-
-    private void PowerModeProfilesButton_Click(object sender, RoutedEventArgs e)
-    {
-        var window = new LenovoLegionToolkit.WPF.Windows.Dashboard.PowerModeProfilesWindow { Owner = Window.GetWindow(this) };
-        window.ShowDialog();
-    }
+    // Round F3: Fan curves and Power mode profiles are shown in the Performance page itself (their views), not opened
+    // from cards here.
 }

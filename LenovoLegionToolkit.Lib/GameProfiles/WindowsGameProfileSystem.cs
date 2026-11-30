@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.Features;
+using LenovoLegionToolkit.Lib.System;
 using LenovoLegionToolkit.Lib.Utils;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -231,6 +232,46 @@ internal sealed class WindowsGameProfileSystem : IGameProfileSystem
         catch (Exception ex)
         {
             Log.Instance.Trace($"Couldn't switch the power mode to {mode}.", ex);
+            return false;
+        }
+    }
+
+    /// <summary>How long one network policy command may take before it is ended.</summary>
+    private static readonly TimeSpan NetworkCommandTimeout = TimeSpan.FromSeconds(20);
+
+    public Task<bool> AddNetworkPolicyAsync(NetworkPolicy policy) => RunNetworkCommandAsync(NetworkPriority.CreateCommand(policy), $"creating {policy.Name}");
+
+    public Task<bool> RemoveNetworkPoliciesAsync(IReadOnlyCollection<string> names)
+    {
+        var command = NetworkPriority.RemoveCommand(names);
+        return command.Length == 0 ? Task.FromResult(true) : RunNetworkCommandAsync(command, $"removing {names.Count} network policies");
+    }
+
+    public Task<bool> RemoveLeftoverNetworkPoliciesAsync() => RunNetworkCommandAsync(NetworkPriority.RemoveLeftoversCommand(), "removing leftover network policies");
+
+    /// <summary>
+    /// Runs a NetQos command in a hidden Windows PowerShell (by its full path, never one found on PATH), ended after
+    /// <see cref="NetworkCommandTimeout"/>. Indra runs as administrator, which these commands need.
+    /// </summary>
+    private static async Task<bool> RunNetworkCommandAsync(string script, string what)
+    {
+        try
+        {
+            var powerShell = global::System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe");
+            using var cts = new CancellationTokenSource(NetworkCommandTimeout);
+            var (exitCode, output) = await CMD.RunAsync(powerShell, NetworkPriority.PowerShellArguments(script), token: cts.Token, endOnCancel: true).ConfigureAwait(false);
+            if (exitCode == 0)
+            {
+                Log.Instance.Trace($"Network priority: {what} done.");
+                return true;
+            }
+
+            Log.Instance.Trace($"Network priority: {what} failed. [exitCode={exitCode}, output={output.Trim()}]");
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Network priority: {what} failed.", ex);
             return false;
         }
     }

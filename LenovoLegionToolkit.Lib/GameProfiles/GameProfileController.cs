@@ -112,16 +112,35 @@ public class GameProfileController
     public async Task StartAsync()
     {
         await RecoverAsync().ConfigureAwait(false);
+        await RemoveLeftoverNetworkPoliciesAsync().ConfigureAwait(false);
         await RefreshAsync().ConfigureAwait(false);
     }
 
-    /// <summary>After the profiles changed: ends a session whose profile is gone or off, and updates what is watched.</summary>
+    /// <summary>
+    /// Round F9: network policies of Indra's still in Windows' active store (Indra was ended before the session note
+    /// was written, which shouldn't happen) are removed. Only checked when a profile uses network priority, so
+    /// PowerShell isn't started at every start for nothing.
+    /// </summary>
+    private async Task RemoveLeftoverNetworkPoliciesAsync()
+    {
+        try
+        {
+            if (_settings.Store.Profiles.Append(_settings.Store.GameMode).Any(NetworkPriority.IsUsed))
+                await _system.RemoveLeftoverNetworkPoliciesAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Removing leftover network policies failed.", ex);
+        }
+    }
+
     /// <summary>
     /// Refreshes run one at a time. The window and Windows' list of known games changing used to refresh at the same
     /// moment; both then subscribed to process events, and switching profiles off later left one subscription running.
     /// </summary>
     private readonly SemaphoreSlim _refreshing = new(1, 1);
 
+    /// <summary>After the profiles changed: ends a session whose profile is gone or off, and updates what is watched.</summary>
     public async Task RefreshAsync()
     {
         await _refreshing.WaitAsync().ConfigureAwait(false);
@@ -393,6 +412,7 @@ public class GameProfileController
             _session.Store.EasedApps = [];
             _session.Store.PowerModeBefore = null;
             _session.Store.PowerModeSet = null;
+            _session.Store.NetworkPolicies = [];
             _session.SynchronizeStore();
 
             var counts = new Counts();
@@ -404,6 +424,7 @@ public class GameProfileController
             EaseApps(profile, counts);
             await CloseAppsAsync(profile, counts).ConfigureAwait(false);
             await PauseServicesAsync(profile, counts).ConfigureAwait(false);
+            await ApplyNetworkPriorityAsync(profile, profile.IsGameMode ? FullGameName(gameName) : profile.ExeName, counts).ConfigureAwait(false);
 
             if (profile.ForceGameSafe)
                 SetForceGameSafe(true);
@@ -684,6 +705,44 @@ public class GameProfileController
         }
     }
 
+    /// <summary>
+    /// The game's full file name for Game mode: Windows may report it cut to 15 characters, and a network policy matches
+    /// the whole file name, so the known game it stands for is used when there is one.
+    /// </summary>
+    private string FullGameName(string reportedName)
+    {
+        lock (_lock)
+            return _knownGames.FirstOrDefault(known => IsGame(reportedName, known)) ?? reportedName;
+    }
+
+    /// <summary>
+    /// Round F9: the game's priority mark and the upload limits, as Windows QoS policies. Each name is written to the
+    /// session note before the policy is made, so it is removed even if Indra is ended right after.
+    /// </summary>
+    private async Task ApplyNetworkPriorityAsync(GameProfile profile, string gameExeName, Counts counts)
+    {
+        foreach (var policy in NetworkPriority.Build(profile, gameExeName))
+        {
+            try
+            {
+                _session.Store.NetworkPolicies.Add(policy.Name);
+                _session.SynchronizeStore();
+
+                if (await _system.AddNetworkPolicyAsync(policy).ConfigureAwait(false))
+                    continue;
+
+                counts.Problems++;
+                _session.Store.NetworkPolicies.Remove(policy.Name);
+                _session.SynchronizeStore();
+            }
+            catch (Exception ex)
+            {
+                counts.Problems++;
+                Log.Instance.Trace($"Making network policy {policy.Name} failed.", ex);
+            }
+        }
+    }
+
     // ---- Putting back ----
 
     /// <summary>
@@ -701,6 +760,21 @@ public class GameProfileController
 
             var gameName = _session.Store.GameName ?? string.Empty;
             var counts = new Counts();
+
+            // The network policies were made last, so they're removed first.
+            if (_session.Store.NetworkPolicies.Count > 0)
+            {
+                try
+                {
+                    if (!await _system.RemoveNetworkPoliciesAsync([.. _session.Store.NetworkPolicies]).ConfigureAwait(false))
+                        counts.Problems++;
+                }
+                catch (Exception ex)
+                {
+                    counts.Problems++;
+                    Log.Instance.Trace($"Removing the network policies failed.", ex);
+                }
+            }
 
             foreach (var name in Enumerable.Reverse(_session.Store.PausedServices).ToList())
             {
@@ -752,6 +826,7 @@ public class GameProfileController
             _session.Store.EasedApps = [];
             _session.Store.PowerModeBefore = null;
             _session.Store.PowerModeSet = null;
+            _session.Store.NetworkPolicies = [];
             _session.SynchronizeStore();
 
             Log.Instance.Trace($"Game profile for {gameName} ended. [services={counts.Paused}, apps={counts.Eased}, problems={counts.Problems}]");

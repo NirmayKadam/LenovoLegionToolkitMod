@@ -1,0 +1,61 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Views.HistoryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--  Round F5: temperatures and fans over time, what may be slowing the laptop now, and whether the fans spin faster than they used to.  -->
+    <StackPanel>
+        <custom:CardControl Margin="0,0,0,8" Icon="DataHistogram24">
+            <custom:CardControl.Header>
+                <controls:CardHeaderControl
+                    Title="{x:Static resources:Resource.History_Keep_Title}"
+                    HelpKey="Help_History_Keep"
+                    Subtitle="{x:Static resources:Resource.History_Keep_Message}" />
+            </custom:CardControl.Header>
+            <wpfui:ToggleSwitch
+                x:Name="_keepToggle"
+                AutomationProperties.Name="{x:Static resources:Resource.History_Keep_Title}"
+                Click="KeepToggle_Click" />
+        </custom:CardControl>
+
+        <StackPanel x:Name="_charts">
+            <StackPanel Margin="0,4,0,8" Orientation="Horizontal">
+                <RadioButton x:Name="_hour" Margin="0,0,12,0" Checked="Range_Checked" Content="{x:Static resources:Resource.History_Range_Hour}" GroupName="HistoryRange" IsChecked="True" />
+                <RadioButton x:Name="_day" Margin="0,0,12,0" Checked="Range_Checked" Content="{x:Static resources:Resource.History_Range_Day}" GroupName="HistoryRange" />
+                <RadioButton x:Name="_week" Checked="Range_Checked" Content="{x:Static resources:Resource.History_Range_Week}" GroupName="HistoryRange" />
+            </StackPanel>
+
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Resource.History_Temperatures}" />
+            <controls:HistoryChartControl x:Name="_temperatureChart" Margin="0,4,0,12" />
+
+            <TextBlock FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{x:Static resources:Resource.History_Fans}" />
+            <controls:HistoryChartControl x:Name="_fanChart" Margin="0,4,0,12" />
+
+            <TextBlock
+                Margin="0,4,0,4"
+                FontSize="14"
+                FontWeight="Medium"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                Text="{x:Static resources:Resource.History_Slowdown_Title}" />
+            <ItemsControl x:Name="_slowdown">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Margin="0,1" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock
+                Margin="0,12,0,4"
+                FontSize="14"
+                FontWeight="Medium"
+                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                Text="{x:Static resources:Resource.History_Drift_Title}" />
+            <TextBlock x:Name="_drift" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

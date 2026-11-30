@@ -128,11 +128,14 @@ public static class WindowExtensions
     {
         window.ShowInTaskbar = true;
 
+        // Restored before it's shown (Round F0). Restoring after Show was a window message that waited behind the first
+        // load of the Dashboard: a window started in the tray appeared about 4 s after the click, and in power saving
+        // meanwhile, since a minimized window counts as hidden.
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+
         if (window.Visibility == Visibility.Hidden)
             window.Show();
-
-        if (window.WindowState == WindowState.Minimized)
-            SystemCommands.RestoreWindow(window);
 
         var wasTopmost = window.Topmost;
         window.Activate();

@@ -69,7 +69,16 @@
 
                         <StackPanel x:Name="_automaticPipelinesStackPanel" />
 
-                        <StackPanel Margin="0,8,0,0" HorizontalAlignment="Right">
+                        <StackPanel Margin="0,8,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                            <!--  Round F8: ready-made automations, added to the list for the user to check before saving.  -->
+                            <wpfui:Button
+                                x:Name="_recipesButton"
+                                MinWidth="120"
+                                Margin="0,0,8,0"
+                                Appearance="Secondary"
+                                Click="RecipesButton_Click"
+                                Content="{x:Static resources:Resource.AutomationRecipes_Button}"
+                                ToolTip="{x:Static resources:Resource.AutomationRecipes_Button_ToolTip}" />
                             <wpfui:Button
                                 x:Name="_newAutomaticPipelineButton"
                                 MinWidth="120"

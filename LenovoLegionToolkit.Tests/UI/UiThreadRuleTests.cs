@@ -23,7 +23,7 @@ public class UiThreadRuleTests
         [Path.Combine("Controls", "Dashboard", "UsageOverviewControl.xaml.cs")] = (4, "ReadLoopAsync runs on a pool thread and posts each reading to the UI (the waits moved to ShownOnlyLoop in Round 30F)"),
         [Path.Combine("Controls", "Dashboard", "SensorsControlV2.xaml.cs")] = (1, "inside Task.Run: the sensor read itself"),
         [Path.Combine("Windows", "MainWindow.xaml.cs")] = (4, "inside Task.Run: the conflicting-software checks, whose results arrive through events"),
-        [Path.Combine("Windows", "Dashboard", "GodModeSettingsWindow.xaml.cs")] = (1, "IsBiosOcEnabledAsync only reads WMI and returns a bool"),
+        [Path.Combine("Controls", "Views", "CustomModeView.xaml.cs")] = (1, "IsBiosOcEnabledAsync only reads WMI and returns a bool (moved with the Custom mode window's code in Round F3)"),
         // App services in Utils that hold no window or control and are not called for UI results.
         [Path.Combine("Utils", "GameSafeMode.cs")] = (4, "switches listeners and the keyboard hooks (Caps/Num Lock, extra Fn keys); no UI objects"),
         [Path.Combine("Utils", "HealthCollector.cs")] = (11, "reads Windows for the Health page and returns the inputs"),

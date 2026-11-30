@@ -4575,7 +4575,7 @@ Logging will be enabled automatically, if you choose to continue.</value>
     <value>Writes the values to your user registry while it runs. Restart HWiNFO64 after changing this.</value>
   </data>
   <data name="Help_Settings_HWiNFO_What" xml:space="preserve">
-    <value>Publishes values only LLT can read (fan speeds, battery temperature and more) as custom sensors in HWiNFO64, refreshed every second.</value>
+    <value>Publishes values only LLT can read (fan speeds, battery temperature and more) as custom sensors in HWiNFO64, refreshed every 2 seconds while HWiNFO64 runs.</value>
   </data>
   <data name="Help_Settings_HWiNFO_When" xml:space="preserve">
     <value>When you log or graph sensors in HWiNFO64.</value>
@@ -5659,7 +5659,7 @@ If the laptop is in one of these modes now, the power mode is applied again so t
     <value>Windows power settings</value>
   </data>
   <data name="PowerModeProfiles_WindowsOff_Message" xml:space="preserve">
-    <value>LLT doesn&apos;t change Windows&apos; power plan or power mode with the power mode. To have it do that, choose a mapping in Settings → Power.</value>
+    <value>LLT doesn&apos;t change Windows&apos; power plan or power mode with the power mode. To have it do that, choose a mapping on the Performance page → Power settings.</value>
   </data>
   <data name="PowerModeProfiles_Custom_Title" xml:space="preserve">
     <value>Custom mode</value>
@@ -5710,7 +5710,7 @@ If the laptop is in one of these modes now, the power mode is applied again so t
     <value>Whose fan curve this mode uses: yours (set in the Fan curves window) or the firmware&apos;s. Edit opens the Fan curves window on this mode; Use firmware curve removes yours.</value>
   </data>
   <data name="Help_PowerModeProfiles_WindowsOff_What" xml:space="preserve">
-    <value>With the mapping off, LLT leaves Windows&apos; power plan and power mode as they are when the power mode changes. Settings → Power has the mapping: a Windows power plan per mode, or a Windows power mode per mode.</value>
+    <value>With the mapping off, LLT leaves Windows&apos; power plan and power mode as they are when the power mode changes. The Performance page → Power settings has the mapping: a Windows power plan per mode, or a Windows power mode per mode.</value>
   </data>
   <data name="Help_PowerModeProfiles_Custom_What" xml:space="preserve">
     <value>Custom mode&apos;s settings belong to its God Mode preset (limits, fan curve, and the Windows power plan or mode chosen for the preset), so they are changed in God Mode settings.</value>
@@ -5961,7 +5961,7 @@ When the game ends, LLT puts the apps&apos; priority and the services back. It n
     <value>A fan curve for each power mode</value>
   </data>
   <data name="Tour_FanCurves_Text" xml:space="preserve">
-    <value>Settings → Power → Fan curves sets your own curve for the built-in modes. Test now checks once whether this laptop&apos;s firmware keeps a custom curve; Use firmware curve goes back to Lenovo&apos;s. A Save or a reset can be undone for 30 seconds.</value>
+    <value>Performance → Fan curves sets your own curve for the built-in modes. Test now checks once whether this laptop&apos;s firmware keeps a custom curve; Use firmware curve goes back to Lenovo&apos;s. A Save or a reset can be undone for 30 seconds.</value>
   </data>
   <data name="Tour_Osd_Title" xml:space="preserve">
     <value>On-screen display</value>
@@ -6991,5 +6991,515 @@ When the game ends, LLT puts the apps&apos; priority and the services back. It n
   </data>
   <data name="Help_DiscreteGpu_KillProcessDelay_What" xml:space="preserve">
     <value>After you end an app from this window, how long Indra waits before reading the list of apps again, so the ended app has time to close.</value>
+  </data>
+  <data name="MainWindow_NavigationItem_Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="MainWindow_NavigationItem_Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="MainWindow_NavigationItem_Display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="PerformancePage_PowerSettings" xml:space="preserve">
+    <value>Power settings</value>
+  </data>
+  <data name="DisplayPage_DisplaySettings" xml:space="preserve">
+    <value>Display settings</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Search (Ctrl+K)</value>
+  </data>
+  <data name="Search_NoResults" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="GameCenter_Title" xml:space="preserve">
+    <value>Game Center</value>
+  </data>
+  <data name="GameCenter_Filter" xml:space="preserve">
+    <value>Filter games</value>
+  </data>
+  <data name="GameCenter_Count" xml:space="preserve">
+    <value>{0} games</value>
+  </data>
+  <data name="GameCenter_Loading" xml:space="preserve">
+    <value>Looking for your games…</value>
+  </data>
+  <data name="GameCenter_None" xml:space="preserve">
+    <value>No games found. Games installed with Steam, Epic Games, GOG or listed by Windows show up here.</value>
+  </data>
+  <data name="GameCenter_SelectGame" xml:space="preserve">
+    <value>Pick a game to see its profile and sessions.</value>
+  </data>
+  <data name="GameCenter_Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="GameCenter_Starting" xml:space="preserve">
+    <value>Starting {0}…</value>
+  </data>
+  <data name="GameCenter_CantStart" xml:space="preserve">
+    <value>This game can&apos;t be started from here.</value>
+  </data>
+  <data name="GameCenter_EditProfiles" xml:space="preserve">
+    <value>Game profiles…</value>
+  </data>
+  <data name="GameCenter_NoProfile" xml:space="preserve">
+    <value>No profile: this game runs with your normal settings (and Game mode, if it&apos;s on).</value>
+  </data>
+  <data name="GameCenter_ProfileOff" xml:space="preserve">
+    <value>Its profile is turned off.</value>
+  </data>
+  <data name="GameCenter_ProfileNothing" xml:space="preserve">
+    <value>Its profile changes nothing yet.</value>
+  </data>
+  <data name="GameCenter_ProfilePowerMode" xml:space="preserve">
+    <value>Power mode: {0}</value>
+  </data>
+  <data name="GameCenter_ProfileGameSafe" xml:space="preserve">
+    <value>Game-safe mode always</value>
+  </data>
+  <data name="GameCenter_ProfileCloses" xml:space="preserve">
+    <value>Closes {0} apps</value>
+  </data>
+  <data name="GameCenter_ProfileEases" xml:space="preserve">
+    <value>Eases {0} apps</value>
+  </data>
+  <data name="GameCenter_ProfilePauses" xml:space="preserve">
+    <value>Pauses {0} services</value>
+  </data>
+  <data name="GameCenter_NoSessions" xml:space="preserve">
+    <value>No sessions recorded yet. Turn on the game session report (Settings → App behaviour) to keep them.</value>
+  </data>
+  <data name="GameCenter_SessionsSummary" xml:space="preserve">
+    <value>{0} sessions, {1} in total</value>
+  </data>
+  <data name="GameCenter_LastPlayed" xml:space="preserve">
+    <value>played {0}</value>
+  </data>
+  <data name="GameCenter_HasProfile" xml:space="preserve">
+    <value>profile</value>
+  </data>
+  <data name="GameCenter_Today" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="GameCenter_Yesterday" xml:space="preserve">
+    <value>yesterday</value>
+  </data>
+  <data name="GameCenter_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="GameCenter_WeeksAgo" xml:space="preserve">
+    <value>{0} weeks ago</value>
+  </data>
+  <data name="GameSource_Steam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="GameSource_Epic" xml:space="preserve">
+    <value>Epic Games</value>
+  </data>
+  <data name="GameSource_Gog" xml:space="preserve">
+    <value>GOG</value>
+  </data>
+  <data name="GameSource_Windows" xml:space="preserve">
+    <value>Windows game list</value>
+  </data>
+  <data name="GameSource_Indra" xml:space="preserve">
+    <value>Indra</value>
+  </data>
+  <data name="GameSource_Xbox" xml:space="preserve">
+    <value>Xbox / Microsoft Store</value>
+  </data>
+  <data name="GameCenter_NoProfileNeedsExe" xml:space="preserve">
+    <value>No profile. Play it once (or add it in Game profiles…) so Indra knows its program.</value>
+  </data>
+  <data name="GameCenter_CantProfile" xml:space="preserve">
+    <value>This program can&apos;t have a profile.</value>
+  </data>
+  <data name="GameCenter_CreateProfile" xml:space="preserve">
+    <value>Create profile</value>
+  </data>
+  <data name="GameCenter_ProfileOn" xml:space="preserve">
+    <value>Profile on</value>
+  </data>
+  <data name="GameCenter_PowerMode" xml:space="preserve">
+    <value>Power mode while playing</value>
+  </data>
+  <data name="GameCenter_PowerModeUnchanged" xml:space="preserve">
+    <value>Don&apos;t change</value>
+  </data>
+  <data name="GameCenter_GameSafe" xml:space="preserve">
+    <value>Game-safe mode always</value>
+  </data>
+  <data name="GameCenter_TrendLegend" xml:space="preserve">
+    <value>Average FPS (accent colour) and 1% low (yellow) of the last sessions, oldest on the left.</value>
+  </data>
+  <data name="GameCenter_Compare" xml:space="preserve">
+    <value>Compare two sessions</value>
+  </data>
+  <data name="GameCenter_CompareNeedsTwo" xml:space="preserve">
+    <value>Play it at least twice with the game session report on to compare sessions.</value>
+  </data>
+  <data name="GameCenter_Problems" xml:space="preserve">
+    <value>Problems</value>
+  </data>
+  <data name="GameCenter_NoProblems" xml:space="preserve">
+    <value>No GPU driver errors during this game.</value>
+  </data>
+  <data name="GameCenter_Problem" xml:space="preserve">
+    <value>{0}: GPU driver error{1}</value>
+  </data>
+  <data name="GameCenter_Better" xml:space="preserve">
+    <value>better</value>
+  </data>
+  <data name="GameCenter_Worse" xml:space="preserve">
+    <value>worse</value>
+  </data>
+  <data name="GameCenter_Measure_Duration" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="GameCenter_Measure_AverageFps" xml:space="preserve">
+    <value>Average FPS</value>
+  </data>
+  <data name="GameCenter_Measure_LowFps" xml:space="preserve">
+    <value>1% low FPS</value>
+  </data>
+  <data name="GameCenter_Measure_MaxCpuTemperature" xml:space="preserve">
+    <value>Highest CPU temperature</value>
+  </data>
+  <data name="GameCenter_Measure_MaxGpuTemperature" xml:space="preserve">
+    <value>Highest GPU temperature</value>
+  </data>
+  <data name="GameCenter_Measure_AverageGpuClock" xml:space="preserve">
+    <value>Average GPU clock</value>
+  </data>
+  <data name="GameCenter_Measure_MaxGpuPower" xml:space="preserve">
+    <value>Highest GPU power</value>
+  </data>
+  <data name="QuickPanel_Title" xml:space="preserve">
+    <value>Quick panel</value>
+  </data>
+  <data name="QuickPanel_ToggleOsd" xml:space="preserve">
+    <value>On-screen display</value>
+  </data>
+  <data name="QuickPanel_OpenIndra" xml:space="preserve">
+    <value>Open Indra</value>
+  </data>
+  <data name="QuickPanel_GpuAsleep" xml:space="preserve">
+    <value>GPU asleep</value>
+  </data>
+  <data name="SettingsPage_TrayQuickPanel_Title" xml:space="preserve">
+    <value>Tray icon opens the quick panel</value>
+  </data>
+  <data name="SettingsPage_TrayQuickPanel_Message" xml:space="preserve">
+    <value>A click on the tray icon opens a small panel with the power mode, GPU mode, refresh rate, charge limit and the on-screen display. A double click opens Indra.</value>
+  </data>
+  <data name="Help_Settings_TrayQuickPanel_What" xml:space="preserve">
+    <value>A click on Indra&apos;s tray icon opens a small panel next to the clock: power mode, GPU mode, refresh rate, charge limit, the on-screen display, CPU and GPU temperature, and Open Indra. A click elsewhere or Escape closes it.</value>
+  </data>
+  <data name="Help_Settings_TrayQuickPanel_When" xml:space="preserve">
+    <value>Leave it on to change the common things without opening Indra. Turn it off if a click on the icon should open Indra straight away (a double click always does).</value>
+  </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="History_Keep_Title" xml:space="preserve">
+    <value>Keep a history of temperatures and fans</value>
+  </data>
+  <data name="History_Keep_Message" xml:space="preserve">
+    <value>A reading every 30 seconds, kept 30 days, only on this laptop. Shows the charts below and whether the fans work harder than they used to.</value>
+  </data>
+  <data name="Help_History_Keep_What" xml:space="preserve">
+    <value>Indra reads the CPU and GPU temperature, fan speed and load every 30 seconds (the same readings as the Dashboard) and keeps them for 30 days in its own folder. Nothing is sent anywhere.</value>
+  </data>
+  <data name="Help_History_Keep_When" xml:space="preserve">
+    <value>Turn it on to see how hot the laptop gets over a day or a week, and to be told when the fans need more speed than before for the same temperature (often dust).</value>
+  </data>
+  <data name="History_Range_Hour" xml:space="preserve">
+    <value>Last hour</value>
+  </data>
+  <data name="History_Range_Day" xml:space="preserve">
+    <value>Last day</value>
+  </data>
+  <data name="History_Range_Week" xml:space="preserve">
+    <value>Last week</value>
+  </data>
+  <data name="History_Temperatures" xml:space="preserve">
+    <value>CPU (accent colour) and GPU (yellow) temperature</value>
+  </data>
+  <data name="History_Fans" xml:space="preserve">
+    <value>CPU (accent colour) and GPU (yellow) fan speed</value>
+  </data>
+  <data name="History_Slowdown_Title" xml:space="preserve">
+    <value>What may be slowing it down now</value>
+  </data>
+  <data name="History_Slowdown_NoReading" xml:space="preserve">
+    <value>No reading in the last two minutes.</value>
+  </data>
+  <data name="History_Slowdown_None" xml:space="preserve">
+    <value>Nothing in the latest reading: temperatures are below the point where the CPU or GPU slows down.</value>
+  </data>
+  <data name="History_Slowdown_CpuHot" xml:space="preserve">
+    <value>The CPU is at {0}: at this temperature it slows down to cool.</value>
+  </data>
+  <data name="History_Slowdown_GpuHot" xml:space="preserve">
+    <value>The GPU is at {0}: at this temperature it lowers its clock.</value>
+  </data>
+  <data name="History_Slowdown_CpuBusy" xml:space="preserve">
+    <value>The CPU is fully used: it is the limit for what you&apos;re running.</value>
+  </data>
+  <data name="History_Slowdown_GpuBusy" xml:space="preserve">
+    <value>The GPU is fully used: it is the limit for what you&apos;re running (normal in games).</value>
+  </data>
+  <data name="History_Drift_Title" xml:space="preserve">
+    <value>Fans compared with the first two weeks</value>
+  </data>
+  <data name="History_Drift_NotReady" xml:space="preserve">
+    <value>Not enough history yet: about {0} more days (two weeks to learn how the fans behave, then a week to compare).</value>
+  </data>
+  <data name="History_Drift_Normal" xml:space="preserve">
+    <value>The fans need about the same speed for the same temperature as in the first two weeks.</value>
+  </data>
+  <data name="History_Drift_Higher" xml:space="preserve">
+    <value>The fans spin about {0}% faster for the same CPU temperature than in the first two weeks. Dust in the vents or fans is a common cause.</value>
+  </data>
+  <data name="BatteryCenter_Title" xml:space="preserve">
+    <value>Battery center</value>
+  </data>
+  <data name="BatteryCenter_Health_Title" xml:space="preserve">
+    <value>Health</value>
+  </data>
+  <data name="BatteryCenter_Health_Unknown" xml:space="preserve">
+    <value>The battery doesn&apos;t report its health.</value>
+  </data>
+  <data name="BatteryCenter_Health_Now" xml:space="preserve">
+    <value>The battery holds {0}% of its designed capacity ({1} charge cycles).</value>
+  </data>
+  <data name="BatteryCenter_Health_Since" xml:space="preserve">
+    <value>It held {0}% on {1}.</value>
+  </data>
+  <data name="BatteryCenter_Runtime_Title" xml:space="preserve">
+    <value>How long it lasts from now</value>
+  </data>
+  <data name="BatteryCenter_Runtime_None" xml:space="preserve">
+    <value>Not known yet: Indra learns how fast each power mode drains the battery while you use the laptop on battery.</value>
+  </data>
+  <data name="BatteryCenter_Runtime_Mode" xml:space="preserve">
+    <value>{0}: about {1} (it drew {2:0.0} W on average)</value>
+  </data>
+  <data name="BatteryCenter_Runtime_NotYet" xml:space="preserve">
+    <value>{0}: not enough time on battery in this mode yet</value>
+  </data>
+  <data name="BatteryCenter_Travel_Title" xml:space="preserve">
+    <value>Travel charge</value>
+  </data>
+  <data name="BatteryCenter_Travel_Message" xml:space="preserve">
+    <value>Charges to 100% once, then the charge limit (conservation mode) comes back by itself.</value>
+  </data>
+  <data name="BatteryCenter_Travel_Start" xml:space="preserve">
+    <value>Charge to 100% once</value>
+  </data>
+  <data name="BatteryCenter_Travel_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="BatteryCenter_Travel_Active" xml:space="preserve">
+    <value>On: conservation mode comes back when the battery is full.</value>
+  </data>
+  <data name="BatteryCenter_Travel_AlreadyFull" xml:space="preserve">
+    <value>The battery already charges to 100% (conservation mode is off).</value>
+  </data>
+  <data name="BatteryCenter_Travel_NotSupported" xml:space="preserve">
+    <value>This laptop has no battery modes Indra can switch.</value>
+  </data>
+  <data name="Help_Battery_TravelCharge_What" xml:space="preserve">
+    <value>Turns conservation mode off so the battery charges to 100%, and turns it on again when the battery is full, even after a restart. It uses the same switch as the battery mode card.</value>
+  </data>
+  <data name="Help_Battery_TravelCharge_When" xml:space="preserve">
+    <value>Before a trip or a day away from a charger, when you keep conservation mode on the rest of the time.</value>
+  </data>
+  <data name="Help_Battery_TravelCharge_Risk" xml:space="preserve">
+    <value>Keeping the battery at 100% for a long time wears it faster; travel charge only does it until it&apos;s full once.</value>
+  </data>
+  <data name="ModeCompare_Title" xml:space="preserve">
+    <value>Mode compare test</value>
+  </data>
+  <data name="ModeCompare_Message" xml:space="preserve">
+    <value>Loads every CPU core for 2 minutes in each power mode and shows what each one holds. About 3 minutes per mode; keep the charger connected and close games first.</value>
+  </data>
+  <data name="ModeCompare_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="ModeCompare_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ModeCompare_Resting" xml:space="preserve">
+    <value>{0} ({1} of {2}): letting the laptop rest…</value>
+  </data>
+  <data name="ModeCompare_Loading" xml:space="preserve">
+    <value>{0} ({1} of {2}): CPU load, {3:0}%</value>
+  </data>
+  <data name="ModeCompare_Column_Mode" xml:space="preserve">
+    <value>Power mode</value>
+  </data>
+  <data name="ModeCompare_Column_Watts" xml:space="preserve">
+    <value>CPU power (sustained)</value>
+  </data>
+  <data name="ModeCompare_Column_Temperature" xml:space="preserve">
+    <value>Highest CPU temperature</value>
+  </data>
+  <data name="ModeCompare_Column_Clock" xml:space="preserve">
+    <value>CPU clock (sustained)</value>
+  </data>
+  <data name="ModeCompare_Column_Fan" xml:space="preserve">
+    <value>Highest fan speed</value>
+  </data>
+  <data name="ModeCompare_Column_Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="ModeCompare_Stop_Completed" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ModeCompare_Stop_TooHot" xml:space="preserve">
+    <value>Stopped: the CPU reached 95 °C.</value>
+  </data>
+  <data name="ModeCompare_Stop_OnBattery" xml:space="preserve">
+    <value>Stopped: the laptop went on battery.</value>
+  </data>
+  <data name="ModeCompare_Stop_Cancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="ModeCompare_Stop_Failed" xml:space="preserve">
+    <value>Stopped: the power mode couldn&apos;t be set.</value>
+  </data>
+  <data name="ModeCompare_NeedsCharger" xml:space="preserve">
+    <value>Connect the charger to run the test.</value>
+  </data>
+  <data name="ModeCompare_AlreadyRunning" xml:space="preserve">
+    <value>A test is already running.</value>
+  </data>
+  <data name="ModeCompare_Done" xml:space="preserve">
+    <value>Done. Your power mode was set again.</value>
+  </data>
+  <data name="ModeCompare_ModePutBack" xml:space="preserve">
+    <value>Your power mode was set again.</value>
+  </data>
+  <data name="Help_ModeCompare_What" xml:space="preserve">
+    <value>Runs the same heavy CPU load in each power mode, one after another, and shows a table: the CPU power each mode holds once the first boost has passed, the highest CPU temperature, the CPU clock and the highest fan speed. CPU power and clock need the detailed sensors (they show — while game-safe mode pauses them).</value>
+  </data>
+  <data name="Help_ModeCompare_When" xml:space="preserve">
+    <value>To see what each power mode really gives on this laptop, for example whether Performance is worth the extra fan noise over Balance, or after changing Custom mode.</value>
+  </data>
+  <data name="Help_ModeCompare_Risk" xml:space="preserve">
+    <value>The CPU runs at full load and gets hot, and the fans get loud; this is the same as any heavy program. The test stops at 95 °C, when the laptop goes on battery, or when you press Cancel, and always sets your power mode again. If Indra is closed during the test, set your power mode again with Fn+Q.</value>
+  </data>
+  <data name="AutomationRecipes_Button" xml:space="preserve">
+    <value>Ready-made…</value>
+  </data>
+  <data name="AutomationRecipes_Button_ToolTip" xml:space="preserve">
+    <value>Add a ready-made automation to the list. You can check and change it before pressing Save.</value>
+  </data>
+  <data name="AutomationRecipes_Travel" xml:space="preserve">
+    <value>Travel</value>
+  </data>
+  <data name="AutomationRecipes_Travel_Description" xml:space="preserve">
+    <value>Charger unplugged: Quiet mode and a low refresh rate. Plugged in: Balance mode and the highest refresh rate.</value>
+  </data>
+  <data name="AutomationRecipes_QuietNight" xml:space="preserve">
+    <value>Quiet night</value>
+  </data>
+  <data name="AutomationRecipes_QuietNight_Description" xml:space="preserve">
+    <value>From 22:00 to 07:00: Quiet mode. At 07:00: Balance mode.</value>
+  </data>
+  <data name="AutomationRecipes_Gaming" xml:space="preserve">
+    <value>Gaming</value>
+  </data>
+  <data name="AutomationRecipes_Gaming_Description" xml:space="preserve">
+    <value>A game starts: Performance mode and the highest refresh rate. Games stop: Balance mode.</value>
+  </data>
+  <data name="AutomationRecipes_BatterySaver" xml:space="preserve">
+    <value>Battery saver</value>
+  </data>
+  <data name="AutomationRecipes_BatterySaver_Description" xml:space="preserve">
+    <value>Battery below 30%: integrated GPU only, a low refresh rate and Quiet mode.</value>
+  </data>
+  <data name="AutomationRecipes_Added" xml:space="preserve">
+    <value>Added at the top of the list, not saved yet. Check the steps, then press Save.</value>
+  </data>
+  <data name="AutomationRecipes_NotSupported" xml:space="preserve">
+    <value>This laptop doesn&apos;t support the steps of this automation.</value>
+  </data>
+  <data name="AutomationRecipes_Conflict" xml:space="preserve">
+    <value>You already have an automation for: {0}. Only one is allowed for each of these, so this one wasn&apos;t added. Add its steps to the one you have instead.</value>
+  </data>
+  <data name="GameCenter_NetworkPriority" xml:space="preserve">
+    <value>Prioritise this game&apos;s network traffic</value>
+  </data>
+  <data name="GameCenter_NetworkLimitApps" xml:space="preserve">
+    <value>Limit upload of these programs</value>
+  </data>
+  <data name="GameCenter_NetworkLimitApps_ToolTip" xml:space="preserve">
+    <value>Program file names, separated by commas, for example OneDrive, Dropbox. Their upload speed is limited while the game runs.</value>
+  </data>
+  <data name="GameCenter_NetworkLimitMbps" xml:space="preserve">
+    <value>Upload limit (Mbit/s)</value>
+  </data>
+  <data name="GameCenter_NetworkNote" xml:space="preserve">
+    <value>Uses Windows&apos; own network priority rules; nothing is added to the game. It acts only on traffic this laptop sends, the priority mark helps only if your router honours it, and downloads from the internet can&apos;t be prioritised. The rules are removed when the game ends and by any restart.</value>
+  </data>
+  <data name="Help_GameCenter_NetworkPriority_What" xml:space="preserve">
+    <value>While this game runs, Windows QoS policies (the same as New-NetQosPolicy) mark the game&apos;s traffic as high priority (DSCP 46) and limit the upload speed of the programs you list, so a cloud sync or upload doesn&apos;t slow the game&apos;s connection. They match programs by file name; nothing is injected into the game and its process is never opened, so anti-cheat isn&apos;t involved.</value>
+  </data>
+  <data name="Help_GameCenter_NetworkPriority_When" xml:space="preserve">
+    <value>When your game lags while something else uploads (cloud sync, a stream, a launcher), or your router uses priority marks (some gaming routers and mesh systems do).</value>
+  </data>
+  <data name="Help_GameCenter_NetworkPriority_Risk" xml:space="preserve">
+    <value>Low. The policies live only in Windows&apos; active store: they are removed when the game ends, at Indra&apos;s next start if it was closed mid-game, and by any restart. To remove them by hand: Get-NetQosPolicy -PolicyStore ActiveStore | Remove-NetQosPolicy. Limited programs upload slower while the game runs.</value>
+  </data>
+  <data name="GameCenter_ProfileNetworkPriority" xml:space="preserve">
+    <value>network priority</value>
+  </data>
+  <data name="GameCenter_ProfileLimitsUpload" xml:space="preserve">
+    <value>limits upload of {0}</value>
+  </data>
+  <data name="GamingPause_Title" xml:space="preserve">
+    <value>While a game runs</value>
+  </data>
+  <data name="GamingPause_Message" xml:space="preserve">
+    <value>Indra&apos;s optional parts to pause while you play. They start again when the last game ends. Nothing asks you during a game.</value>
+  </data>
+  <data name="GamingPause_HWiNFO" xml:space="preserve">
+    <value>HWiNFO integration</value>
+  </data>
+  <data name="GamingPause_History" xml:space="preserve">
+    <value>Sensor history</value>
+  </data>
+  <data name="GamingPause_Notice" xml:space="preserve">
+    <value>Paused while you play: {0}. They start again when the game ends. Change this on the Games page → While a game runs.</value>
+  </data>
+  <data name="Help_GamingPause_What" xml:space="preserve">
+    <value>Stops the parts of Indra you tick when a game starts, and starts them again when the last game ends: the HWiNFO integration (reads the fans through the firmware every 2 s while HWiNFO runs) and the sensor history (a reading every 30 s). Game-safe mode separately pauses the detailed sensors and keyboard hooks for anti-cheat games.</value>
+  </data>
+  <data name="Help_GamingPause_When" xml:space="preserve">
+    <value>When you want Indra to use as little as possible while you play. Untick a part if you want it during games, or turn on &quot;Keep Indra&apos;s extras running&quot; in a game&apos;s profile for just that game (for example to log a benchmark in HWiNFO).</value>
+  </data>
+  <data name="Help_GamingPause_Risk" xml:space="preserve">
+    <value>None: nothing is written to the hardware or saved. While paused, HWiNFO doesn&apos;t show Indra&apos;s fan and battery values and the history has a gap. If Indra closes during a game, everything starts again as set the next time it opens.</value>
+  </data>
+  <data name="GameCenter_KeepExtras" xml:space="preserve">
+    <value>Keep Indra&apos;s extras running</value>
+  </data>
+  <data name="GameCenter_KeepExtras_ToolTip" xml:space="preserve">
+    <value>While this game runs, the HWiNFO integration and the sensor history keep running even if they&apos;re set to pause while gaming.</value>
+  </data>
+  <data name="GameCenter_ShowInstalled" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="GameCenter_ShowAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="GameCenter_NotInstalled" xml:space="preserve">
+    <value>Not installed</value>
+  </data>
+  <data name="GameCenter_ProfileWhenInstalled" xml:space="preserve">
+    <value>This game isn&apos;t installed now; its profile applies when it&apos;s installed again.</value>
   </data>
 </root>

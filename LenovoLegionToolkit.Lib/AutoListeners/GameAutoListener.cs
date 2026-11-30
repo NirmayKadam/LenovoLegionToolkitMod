@@ -531,6 +531,8 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
         "steam", "steamwebhelper", "EpicWebHelper", "GalaxyCommunicationService", "GalaxyClientHelper", "EABackgroundService",
         "Link2EA", "UbisoftConnect", "UbisoftGameLauncher", "Battle.net Helper", "Agent",
         "EpicGamesLauncher", "EOSOverlayRenderer-Win64-Shipping", "gldriverquery", "gldriverquery64",
+        // Overlays (30 Nov: an overlay's renderer was counted as a game on 24 Nov)
+        "GameOverlayUI", "overlay", "DiscordOverlay", "RTSS", "RTSSHooksLoader64", "MSIAfterburner",
         "vulkandriverquery", "vulkandriverquery64",
         // Crash reporters
         "RiotClientCrashHandler", "CrashReportClient", "UnityCrashHandler64", "UnityCrashHandler32", "UE4-CrashTracker", "crs-handler",
@@ -546,18 +548,18 @@ public class GameAutoListener : AbstractAutoListener<GameAutoListener.ChangedEve
     internal static bool IsNeverAGame(string processName) => NeverGames.Contains(processName);
 
     /// <summary>
-    /// Whether a started process, as Windows names it in the start event, is one of <paramref name="names"/>
-    /// (names without ".exe"). The event carries only the first 15 characters of the file name, so a long name is
-    /// compared the same way game profiles do (<see cref="GameProfiles.GameProfileController.IsGame"/>). The full
-    /// path is still checked against the known-games list afterwards.
-    /// </summary>
-    /// <summary>
     /// The name to check against the exclusion and never-a-game lists: the file name from the full path when it was read
     /// (no ".exe"), otherwise the start event's name, which may be cut to 15 characters.
     /// </summary>
     internal static string NameToCheck(string reportedName, string? processPath) =>
         string.IsNullOrEmpty(processPath) ? reportedName : ProcessInfo.FromPath(processPath).Name;
 
+    /// <summary>
+    /// Whether a started process, as Windows names it in the start event, is one of <paramref name="names"/>
+    /// (names without ".exe"). The event carries only the first 15 characters of the file name, so a long name is
+    /// compared the same way game profiles do (<see cref="GameProfiles.GameProfileController.IsGame"/>). The full
+    /// path is still checked against the known-games list afterwards.
+    /// </summary>
     internal static bool MatchesStartedName(string reportedName, IEnumerable<string> names) =>
         names.Any(name => GameProfiles.GameProfileController.IsGame(reportedName, name));
 

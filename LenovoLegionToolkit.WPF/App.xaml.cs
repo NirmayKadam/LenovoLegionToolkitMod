@@ -147,6 +147,9 @@ public partial class App
                     ("extra Fn keys", StartExtraKeyListeners),
                     ("fan profiles", StartFanProfiles),
                     ("game profiles", StartGameProfiles),
+                    ("battery center", () => IoCContainer.Resolve<Lib.BatteryCenter.BatteryCenterRecorder>().Start()),
+                    ("sensor history", () => IoCContainer.Resolve<Lib.History.SensorHistoryRecorder>().Apply(IoCContainer.Resolve<ApplicationSettings>().Store.KeepSensorHistory)),
+                    ("gaming pause", StartGamingPause),
                     ("app messages", InitAppMessages),
                     ("identity status", LogIdentityStatus),
                     ("safe start notice", () =>
@@ -1394,6 +1397,28 @@ public partial class App
 
         await IoCContainer.Resolve<ExtraKeyListeners>().UpdateAsync().ConfigureAwait(false);
     }).Forget("Starting the extra Fn key listeners");
+
+    /// <summary>
+    /// 30 Nov: Indra's optional parts pause while a game runs (Settings on the Games page). The first time, a notice that
+    /// doesn't take the focus says what was paused; after that, only the setting.
+    /// </summary>
+    private static void StartGamingPause()
+    {
+        var controller = IoCContainer.Resolve<Lib.GameProfiles.GamingPauseController>();
+        var settings = IoCContainer.Resolve<ApplicationSettings>();
+
+        controller.Paused += (_, items) =>
+        {
+            if (settings.Store.GamingPauseNoticeShown)
+                return;
+
+            settings.Store.GamingPauseNoticeShown = true;
+            settings.SynchronizeStore();
+            MessagingCenter.Publish(new NotificationMessage(NotificationType.GamingPaused, GamingPauseText.Notice(items)));
+        };
+
+        Task.Run(controller.ApplyAsync).Forget("Starting the gaming pause");
+    }
 
     /// <summary>
     /// Puts back what a game profile left behind if LLT was ended mid-game, then watches for profiled games; each

@@ -21,7 +21,14 @@
                             Padding="12,9"
                             Background="Transparent"
                             CornerRadius="{DynamicResource ControlCornerRadius}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <!--  Every segment gets the same width; a name too long for it (Performance in the 520 px tray panel) shrinks to fit instead of being cut. Names that fit keep their size.  -->
+                            <Viewbox
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Stretch="Uniform"
+                                StretchDirection="DownOnly">
+                                <ContentPresenter />
+                            </Viewbox>
                         </Border>
                         <ControlTemplate.Triggers>
                             <MultiTrigger>

@@ -58,6 +58,7 @@
 
         <Grid Grid.Row="0" Margin="12,0,150,0">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -74,9 +75,18 @@
                 IsHitTestVisible="False"
                 Text="{x:Static resources:Resource.AppName}" />
 
+            <!--  Search (Ctrl+K): pages, Settings sections and features by name (Round F1).  -->
+            <controls:SearchBoxControl
+                x:Name="_search"
+                Grid.Column="1"
+                MaxWidth="360"
+                Margin="16,4,16,4"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center" />
+
             <custom:Badge
                 x:Name="_openLogIndicator"
-                Grid.Column="1"
+                Grid.Column="2"
                 Height="24"
                 Margin="0,0,2,0"
                 Padding="8,0,8,0"
@@ -92,7 +102,7 @@
 
             <custom:Badge
                 x:Name="_deviceInfoIndicator"
-                Grid.Column="2"
+                Grid.Column="3"
                 Height="24"
                 Margin="0,0,2,0"
                 Padding="8,0,8,0"
@@ -107,7 +117,7 @@
 
             <custom:Badge
                 x:Name="_themeToggle"
-                Grid.Column="3"
+                Grid.Column="4"
                 Width="32"
                 Height="24"
                 Padding="0"
@@ -152,6 +162,21 @@
                         Icon="HeartPulse24"
                         PageTag="health"
                         PageType="{x:Type pages:HealthPage}" />
+                    <custom:NavigationItem
+                        Content="{x:Static resources:Resource.MainWindow_NavigationItem_Games}"
+                        Icon="Games24"
+                        PageTag="games"
+                        PageType="{x:Type pages:GamesPage}" />
+                    <custom:NavigationItem
+                        Content="{x:Static resources:Resource.MainWindow_NavigationItem_Performance}"
+                        Icon="Gauge24"
+                        PageTag="performance"
+                        PageType="{x:Type pages:PerformancePage}" />
+                    <custom:NavigationItem
+                        Content="{x:Static resources:Resource.MainWindow_NavigationItem_Display}"
+                        Icon="Desktop24"
+                        PageTag="display"
+                        PageType="{x:Type pages:DisplayPage}" />
                     <custom:NavigationItem
                         x:Name="_keyboardItem"
                         Content="{x:Static resources:Resource.MainWindow_NavigationItem_Keyboard}"

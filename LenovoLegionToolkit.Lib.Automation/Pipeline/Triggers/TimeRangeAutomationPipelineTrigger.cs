@@ -24,7 +24,8 @@ public class TimeRangeAutomationPipelineTrigger(bool isSunriseToSunset, bool isS
 
     public string DisplayName => Resource.TimeRangeAutomationPipelineTrigger_DisplayName;
 
-    private readonly SunriseSunset _sunriseSunset = IoCContainer.Resolve<SunriseSunset>();
+    // Resolved when needed (as in the time trigger), so building a trigger doesn't need the container (Round F8 recipes, tests).
+    private static SunriseSunset SunriseSunset => IoCContainer.Resolve<SunriseSunset>();
 
     public async Task<bool> IsMatchingEvent(IAutomationEvent automationEvent)
     {
@@ -70,7 +71,7 @@ public class TimeRangeAutomationPipelineTrigger(bool isSunriseToSunset, bool isS
 
     private async Task<(Time?, Time?)> GetLocalSunriseSunsetAsync()
     {
-        var (sunrise, sunset) = await _sunriseSunset.GetSunriseSunsetAsync().ConfigureAwait(false);
+        var (sunrise, sunset) = await SunriseSunset.GetSunriseSunsetAsync().ConfigureAwait(false);
         return (sunrise?.UtcToLocal(), sunset?.UtcToLocal());
     }
 

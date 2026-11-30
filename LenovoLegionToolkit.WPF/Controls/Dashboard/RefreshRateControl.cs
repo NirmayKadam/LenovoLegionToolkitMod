@@ -73,9 +73,9 @@ public class RefreshRateControl : AbstractRefreshingControl
             throw new NotSupportedException();
         }
 
-        var states = await _feature.GetAllStatesAsync();
-        var dynamicStates = await _feature.GetAllDynamicStatesAsync();
-        var selectedState = await _feature.GetStateAsync();
+        // On a worker thread (Round F0): listing the display's modes took 1.5 s on the window's thread on 29 Nov.
+        var (states, dynamicStates, selectedState) = await Task.Run(async () =>
+            (await _feature.GetAllStatesAsync(), await _feature.GetAllDynamicStatesAsync(), await _feature.GetStateAsync()));
 
         var rates = states
             .Where(state => !state.IsDynamic)

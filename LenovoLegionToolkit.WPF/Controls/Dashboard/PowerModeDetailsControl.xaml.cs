@@ -248,7 +248,7 @@ public partial class PowerModeDetailsControl
         {
             var before = _fanProfileController.Snapshot();
             var result = await Task.Run(() => _fanProfileController.ResetToFirmwareAsync(shown.Mode, _feature.SetStateAsync));
-            var resultText = LenovoLegionToolkit.WPF.Windows.Dashboard.FanCurvesWindow.ResetResultText(result);
+            var resultText = LenovoLegionToolkit.WPF.Controls.Views.FanCurvesView.ResetResultText(result);
 
             // The result goes on the undo bar (same place as a snackbar), so the two don't cover each other.
             if (result == FanCurveResetResult.NothingToReset)

@@ -565,7 +565,9 @@ public enum NotificationType
     /// <summary>Indra's window answers again after not answering for a while; always shown.</summary>
     UiFreeze,
     /// <summary>The OSD was turned on but couldn't open; always shown.</summary>
-    OsdFailed
+    OsdFailed,
+    /// <summary>Indra paused its optional parts for a game (shown once; added last so saved numbers don't move).</summary>
+    GamingPaused
 }
 
 public enum OneLevelWhiteKeyboardBacklightState

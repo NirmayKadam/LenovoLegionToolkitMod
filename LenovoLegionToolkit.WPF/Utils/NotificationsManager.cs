@@ -92,6 +92,8 @@ public class NotificationsManager
         NotificationType.GameSessionReport => true,
         NotificationType.UiFreeze => true,
         NotificationType.OsdFailed => true,
+        // Shown once, the first time Indra pauses its extras for a game (30 Nov).
+        NotificationType.GamingPaused => true,
         _ => throw new ArgumentException($"No mapping for notification type {type}.", nameof(type))
     };
 
@@ -155,6 +157,7 @@ public class NotificationsManager
         NotificationType.HealthAttention => string.Format(Resource.Health_Notification, args),
         NotificationType.SafeStart => string.Format("{0}", args),
         NotificationType.GameSessionReport => string.Format("{0}", args),
+        NotificationType.GamingPaused => string.Format("{0}", args),
         NotificationType.UiFreeze => string.Format("{0}", args),
         NotificationType.OsdFailed => Resource.Osd_OpenFailed_Notification,
         _ => throw new ArgumentException($"No mapping for notification type {type}.", nameof(type))
@@ -359,6 +362,7 @@ public class NotificationsManager
         NotificationType.GameSessionReport => SymbolRegular.DataHistogram24,
         NotificationType.UiFreeze => SymbolRegular.Warning24,
         NotificationType.OsdFailed => SymbolRegular.Warning24,
+        NotificationType.GamingPaused => SymbolRegular.Games24,
         _ => SymbolRegular.Question24,
     };
 

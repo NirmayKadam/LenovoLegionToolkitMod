@@ -16,7 +16,7 @@ using Wpf.Ui.Common;
 
 namespace LenovoLegionToolkit.WPF.Controls.Settings;
 
-/// <summary>Which Windows power setting LLT changes along with the power mode (Settings → Power → mapping).</summary>
+/// <summary>Which Windows power setting LLT changes along with the power mode (Performance page → Power settings → mapping).</summary>
 public enum WindowsPowerSection
 {
     /// <summary>LLT leaves Windows' power settings alone.</summary>

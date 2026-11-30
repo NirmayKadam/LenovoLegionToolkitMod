@@ -209,6 +209,22 @@ public class CardHeaderControl : UserControl
         }
     }
 
+    private bool _compact;
+
+    /// <summary>
+    /// Shows only the title, with the description in a tooltip, like the app-wide compact mode but for this header only
+    /// (the tray quick panel uses it: the full descriptions squeezed its cards into a narrow column).
+    /// </summary>
+    public bool Compact
+    {
+        get => _compact;
+        set
+        {
+            _compact = value;
+            RefreshLayout();
+        }
+    }
+
     public UIElement? Accessory
     {
         get => _accessory;
@@ -333,7 +349,7 @@ public class CardHeaderControl : UserControl
 
     private void RefreshLayout()
     {
-        var isCompact = CustomControls.CardControl.IsCompact;
+        var isCompact = CustomControls.CardControl.IsCompact || _compact;
 
         if (isCompact)
         {

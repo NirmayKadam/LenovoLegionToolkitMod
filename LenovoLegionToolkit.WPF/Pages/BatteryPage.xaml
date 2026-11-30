@@ -6,6 +6,7 @@
     xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
     xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
     xmlns:utils="clr-namespace:LenovoLegionToolkit.WPF.Utils"
+    xmlns:views="clr-namespace:LenovoLegionToolkit.WPF.Controls.Views"
     xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="{x:Static resources:Resource.BatteryPage_Title}"
     FlowDirection="{x:Static utils:LocalizationHelper.Direction}"
@@ -222,5 +223,8 @@
                 FontSize="14" />
         </custom:CardControl>
 
+        <!--  Round F6: the battery center (health over time, runtime per power mode, travel charge).  -->
+        <TextBlock Margin="0,24,0,16" FontSize="20" FontWeight="Medium" Text="{x:Static resources:Resource.BatteryCenter_Title}" />
+        <views:BatteryCenterView />
     </StackPanel>
 </wpfui:UiPage>

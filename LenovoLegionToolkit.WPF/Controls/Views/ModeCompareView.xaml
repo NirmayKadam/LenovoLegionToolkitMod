@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Views.ModeCompareView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--  Round F7: a CPU load in each power mode, and what each one holds, side by side.  -->
+    <StackPanel>
+        <custom:CardControl Margin="0,0,0,8" Icon="Gauge24">
+            <custom:CardControl.Header>
+                <controls:CardHeaderControl
+                    Title="{x:Static resources:Resource.ModeCompare_Title}"
+                    HelpKey="Help_ModeCompare"
+                    Subtitle="{x:Static resources:Resource.ModeCompare_Message}" />
+            </custom:CardControl.Header>
+            <wpfui:Button
+                x:Name="_button"
+                Appearance="Secondary"
+                Click="Button_Click"
+                Content="{x:Static resources:Resource.ModeCompare_Start}" />
+        </custom:CardControl>
+
+        <TextBlock
+            x:Name="_status"
+            Margin="0,0,0,4"
+            FontSize="13"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+        <ProgressBar
+            x:Name="_progress"
+            Height="4"
+            Margin="0,0,0,8"
+            Maximum="1"
+            Visibility="Collapsed" />
+        <Grid x:Name="_table" Margin="0,0,0,16" />
+    </StackPanel>
+</UserControl>

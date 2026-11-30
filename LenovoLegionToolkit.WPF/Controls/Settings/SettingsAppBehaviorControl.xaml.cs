@@ -51,6 +51,7 @@ public partial class SettingsAppBehaviorControl
 
         _autorunComboBox.SetItems(Enum.GetValues<AutorunState>(), Autorun.State, t => t.GetDisplayName());
         _minimizeToTrayToggle.IsChecked = _settings.Store.MinimizeToTray;
+        _trayQuickPanelToggle.IsChecked = _settings.Store.TrayClickOpensQuickPanel;
         _helpTooltipsToggle.IsChecked = _settings.Store.ShowHelpTooltips;
         _detailedLogToggle.IsChecked = Log.Instance.IsTraceEnabled;
         _sunLocationTextBox.Text = _sunriseSunsetSettings.Store is { Latitude: { } lat, Longitude: { } lon }
@@ -69,6 +70,7 @@ public partial class SettingsAppBehaviorControl
 
         _autorunComboBox.Visibility = Visibility.Visible;
         _minimizeToTrayToggle.Visibility = Visibility.Visible;
+        _trayQuickPanelToggle.Visibility = Visibility.Visible;
         _minimizeOnCloseToggle.Visibility = Visibility.Visible;
         _enableLoggingToggle.Visibility = Visibility.Visible;
         _useNewSensorDashboardToggle.Visibility = Visibility.Visible;
@@ -226,6 +228,15 @@ public partial class SettingsAppBehaviorControl
             return;
 
         _settings.Store.MinimizeToTray = state.Value;
+        _settings.SynchronizeStore();
+    }
+
+    private void TrayQuickPanelToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isRefreshing || !IsLoaded || _trayQuickPanelToggle.IsChecked is not { } state)
+            return;
+
+        _settings.Store.TrayClickOpensQuickPanel = state;
         _settings.SynchronizeStore();
     }
 

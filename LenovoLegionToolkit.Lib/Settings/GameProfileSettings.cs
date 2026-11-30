@@ -72,6 +72,21 @@ public class GameProfile
     /// automations for that mode run then rather than mid-game, and put back when it ends.
     /// </summary>
     public PowerModeState? PowerMode { get; set; }
+
+    /// <summary>Round F9: the game's network traffic is marked high priority (a Windows QoS policy) while it runs.</summary>
+    public bool PrioritizeNetwork { get; set; }
+
+    /// <summary>Round F9: apps (file names without ".exe") whose upload speed is limited while the game runs.</summary>
+    public List<string> LimitNetworkApps { get; set; } = [];
+
+    /// <summary>Round F9: the upload limit for <see cref="LimitNetworkApps"/>, in Mbit/s.</summary>
+    public int NetworkLimitMbps { get; set; } = 5;
+
+    /// <summary>
+    /// 30 Nov: Indra's optional parts (HWiNFO integration, sensor history) keep running while this game runs, even when
+    /// they're set to pause while gaming (for example to log a benchmark in HWiNFO).
+    /// </summary>
+    public bool KeepIndraExtrasRunning { get; set; }
 }
 
 /// <summary>
@@ -106,6 +121,9 @@ public class GameProfileSessionSettings : AbstractSettings<GameProfileSessionSet
 
         /// <summary>The power mode the session set. Put back only while the laptop is still in this mode.</summary>
         public PowerModeState? PowerModeSet { get; set; }
+
+        /// <summary>Round F9: the network policies the session made (written before each is made); removed when the game ends.</summary>
+        public List<string> NetworkPolicies { get; set; } = [];
     }
 }
 

@@ -78,6 +78,11 @@ public class NotifyIcon : NativeWindow, IDisposable
 
     public event EventHandler? OnClick;
 
+    /// <summary>A double click (Round F4: opens Indra while a single click opens the quick panel).</summary>
+    public event EventHandler? OnDoubleClick;
+
+    private const uint WM_LBUTTONDBLCLK = 0x0203;
+
     public NotifyIcon()
     {
         UpdateIcon();
@@ -103,6 +108,11 @@ public class NotifyIcon : NativeWindow, IDisposable
                         HideToolTip();
                         HideContextMenu();
                         OnClick?.Invoke(this, EventArgs.Empty);
+                        break;
+                    case WM_LBUTTONDBLCLK:
+                        Log.Instance.Trace($"WM_LBUTTONDBLCLK");
+                        HideToolTip();
+                        OnDoubleClick?.Invoke(this, EventArgs.Empty);
                         break;
                     case PInvoke.WM_RBUTTONUP:
                         Log.Instance.Trace($"WM_RBUTTONUP");

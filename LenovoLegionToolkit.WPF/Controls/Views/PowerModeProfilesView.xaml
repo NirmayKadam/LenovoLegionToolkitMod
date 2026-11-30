@@ -1,0 +1,68 @@
+<UserControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Views.PowerModeProfilesView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--  Round F3: the Power mode profiles window's content, also shown in the Performance page. One tab per power mode:
+          its fan curve and the Windows power setting LLT uses with it. The window or page around it scrolls.  -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:LoadableControl
+            x:Name="_loader"
+            Grid.Row="0"
+            IndicatorVerticalAlignment="Center">
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock
+                    Margin="0,0,0,12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="{x:Static resources:Resource.PowerModeProfiles_Message}"
+                    TextWrapping="Wrap" />
+                <TabControl
+                    x:Name="_tabControl"
+                    Grid.IsSharedSizeScope="True"
+                    HorizontalContentAlignment="Center"
+                    ItemContainerStyle="{StaticResource SegmentedControlItemStyle}"
+                    SelectionChanged="TabControl_SelectionChanged"
+                    Style="{StaticResource SegmentedControlStyle}" />
+            </StackPanel>
+        </controls:LoadableControl>
+
+        <!--  Apply the shown mode's settings now (only for the mode the laptop is in), and the result.  -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <controls:UndoBarControl x:Name="_undoBar" Margin="0,0,0,4" />
+                <TextBlock
+                    x:Name="_statusText"
+                    AutomationProperties.LiveSetting="Polite"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+            <wpfui:Button
+                x:Name="_applyNowButton"
+                Grid.Column="1"
+                Margin="8,0,8,0"
+                Appearance="Primary"
+                Click="ApplyNowButton_Click"
+                Content="{x:Static resources:Resource.PowerModeProfiles_ApplyNow}"
+                ToolTipService.ShowOnDisabled="True" />
+            <wpfui:Button
+                x:Name="_closeButton"
+                Grid.Column="2"
+                Appearance="Secondary"
+                Click="CloseButton_Click"
+                Content="{x:Static resources:Resource.Close}" />
+        </Grid>
+    </Grid>
+</UserControl>
