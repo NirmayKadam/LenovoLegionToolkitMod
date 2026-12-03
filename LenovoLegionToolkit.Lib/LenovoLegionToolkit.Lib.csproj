@@ -30,7 +30,7 @@
 		<PackageReference Include="LLT.NvAPIWrapper.Net" Version="1.1.30-pre.44" />
 		<PackageReference Include="LLT.PresentMonFps" Version="2.0.9-pre.13" />
 		<PackageReference Include="LLT.ZenStates-Core" Version="1.92.7-pre.19" />
-		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" PrivateAssets="all" />
+		<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" PrivateAssets="all" />
 	</ItemGroup>
 
 	<ItemGroup>
